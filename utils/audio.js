@@ -1,5 +1,9 @@
 // 音频播放工具 - 完整版
 
+// 静音提示状态管理
+let muteWarningShown = false
+let muteWarningTimer = null
+
 module.exports = {
   // 播放单词发音
   playWord(word) {
@@ -29,13 +33,21 @@ module.exports = {
       hasError = true
       console.error('[Audio] 错误:', err)
 
-      // 错误提示
+      // 错误提示 - 静音提示只显示一次，5分钟内不再重复
       if (err.errCode === 10001) {
-        wx.showToast({
-          title: '请检查手机是否静音',
-          icon: 'none',
-          duration: 2000
-        })
+        if (!muteWarningShown) {
+          muteWarningShown = true
+          wx.showToast({
+            title: '请检查手机是否静音',
+            icon: 'none',
+            duration: 2000
+          })
+          // 5分钟后重置提示状态
+          if (muteWarningTimer) clearTimeout(muteWarningTimer)
+          muteWarningTimer = setTimeout(() => {
+            muteWarningShown = false
+          }, 5 * 60 * 1000)
+        }
       } else {
         // 尝试备用方案
         this.playWithBaidu(word)
