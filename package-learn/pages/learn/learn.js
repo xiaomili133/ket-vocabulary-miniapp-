@@ -16,39 +16,21 @@ Page({
     recordFilePath: '',
     recordDuration: 0,
     recordStartTime: 0,
-    showRecordFeedback: false
+    showRecordFeedback: false,
+    showStartButton: true  // 显示开始按钮，用户点击后才能播放音频
   },
 
   // 自动朗读定时器
   autoPlayTimer: null,
 
-  // 用户是否已交互（真机需要用户交互后才能自动播放音频）
-  hasUserInteracted: false,
-
   onLoad() {
+    // 不立即加载，等待用户点击开始按钮
+  },
+
+  // 用户点击开始按钮，开始学习
+  startLearning() {
+    this.setData({ showStartButton: false })
     this.loadWords()
-  },
-
-  onShow() {
-    // 页面显示时检查是否已获得音频播放权限
-    this.checkAudioPermission()
-  },
-
-  // 检查音频权限（真机需要用户交互后才能播放）
-  checkAudioPermission() {
-    // 如果用户已经交互过，直接返回
-    if (this.hasUserInteracted) return
-
-    // 首次进入，显示提示引导用户点击
-    const hasShownAudioTip = wx.getStorageSync('hasShownAudioTip')
-    if (!hasShownAudioTip) {
-      wx.showToast({
-        title: '请点击喇叭收听发音',
-        icon: 'none',
-        duration: 2500
-      })
-      wx.setStorageSync('hasShownAudioTip', true)
-    }
   },
 
   // 加载单词
@@ -83,8 +65,8 @@ Page({
     // 标记为学习中
     this.markAsLearning(words[0].word)
 
-    // 注意：真机首次不能自动播放，需用户点击喇叭后才能自动播放
-    console.log('[Audio] 页面加载完成，等待用户首次交互')
+    // 用户点击开始按钮后才加载，此时已获得播放权限，自动朗读第一个单词
+    this.scheduleAutoPlay()
   },
 
   // 加载图片（使用 CDN 替换本地路径）
@@ -120,12 +102,6 @@ Page({
   playAudio() {
     const word = this.data.currentWord
     if (word) {
-      // 标记用户已交互（真机需要这个才能后续自动播放）
-      if (!this.hasUserInteracted) {
-        this.hasUserInteracted = true
-        console.log('[Audio] 用户已交互，后续可自动播放')
-      }
-
       // 第一次播放时提示用户关闭静音模式
       const hasShownMuteTip = wx.getStorageSync('hasShownMuteTip')
       if (!hasShownMuteTip) {
@@ -203,22 +179,16 @@ Page({
 
   // 调度自动朗读（带防错乱处理）
   scheduleAutoPlay() {
-    // 真机限制：用户未交互前不能自动播放音频
-    if (!this.hasUserInteracted) {
-      console.log('[Audio] 用户未交互，跳过自动播放')
-      return
-    }
-
     // 清除上一个定时器
     if (this.autoPlayTimer) {
       clearTimeout(this.autoPlayTimer)
       this.autoPlayTimer = null
     }
-    // 延迟 500ms 后朗读（真机需要更长的延迟确保页面渲染完成）
+    // 延迟 200ms 后朗读
     this.autoPlayTimer = setTimeout(() => {
       this.autoPlayTimer = null
       this.playAudio()
-    }, 500)
+    }, 200)
   },
 
   // 关闭录音反馈

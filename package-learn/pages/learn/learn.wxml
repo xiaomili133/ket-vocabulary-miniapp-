@@ -1,4 +1,13 @@
 <view class="container">
+  <!-- 开始按钮覆盖层 -->
+  <view wx:if="{{showStartButton}}" class="start-overlay">
+    <view class="start-content">
+      <text class="start-title">准备学习</text>
+      <text class="start-desc">点击开始学习，自动播放单词发音</text>
+      <button class="start-btn" bindtap="startLearning">开始学习</button>
+    </view>
+  </view>
+
   <!-- 进度条 -->
   <view class="progress-section">
     <view class="progress-bar">
