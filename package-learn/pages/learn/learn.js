@@ -19,6 +19,9 @@ Page({
     showRecordFeedback: false
   },
 
+  // 自动朗读定时器
+  autoPlayTimer: null,
+
   onLoad() {
     this.loadWords()
   },
@@ -54,6 +57,9 @@ Page({
 
     // 标记为学习中
     this.markAsLearning(words[0].word)
+
+    // 自动朗读第一个单词
+    this.scheduleAutoPlay()
   },
 
   // 加载图片（使用 CDN 替换本地路径）
@@ -164,6 +170,20 @@ Page({
     }, 300)
   },
 
+  // 调度自动朗读（带防错乱处理）
+  scheduleAutoPlay() {
+    // 清除上一个定时器
+    if (this.autoPlayTimer) {
+      clearTimeout(this.autoPlayTimer)
+      this.autoPlayTimer = null
+    }
+    // 延迟 300ms 后朗读
+    this.autoPlayTimer = setTimeout(() => {
+      this.autoPlayTimer = null
+      this.playAudio()
+    }, 300)
+  },
+
   // 关闭录音反馈
   closeRecordFeedback() {
     this.setData({
@@ -190,6 +210,9 @@ Page({
         currentIndex: newIndex,
         currentWord: newWord
       })
+
+      // 自动朗读
+      this.scheduleAutoPlay()
     }
   },
 
@@ -213,6 +236,9 @@ Page({
         currentWord: newWord
       })
       this.markAsLearning(newWord.word)
+
+      // 自动朗读
+      this.scheduleAutoPlay()
     } else {
       // 学习完成，进入配对练习
       wx.showModal({
