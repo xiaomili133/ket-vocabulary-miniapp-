@@ -1,0 +1,84 @@
+<view class="container">
+  <!-- 进度条 -->
+  <view class="progress-section">
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{(currentIndex + 1) / totalCount * 100}}%"></view>
+    </view>
+    <text class="progress-text">{{currentIndex + 1}} / {{totalCount}}</text>
+  </view>
+
+  <!-- 单词卡片 -->
+  <view class="word-card" wx:if="{{currentWord}}">
+    <!-- 图片 -->
+    <view class="image-container">
+      <image wx:if="{{currentWord.image}}" src="{{currentWord.image}}" mode="aspectFit" class="word-image" show-menu-by-longpress></image>
+      <view wx:else class="image-placeholder">
+        <text class="placeholder-icon">🖼️</text>
+        <text class="placeholder-text">暂无图片</text>
+      </view>
+    </view>
+
+    <!-- 单词 + 发音按钮 -->
+    <view class="word-header">
+      <text class="word-display">{{currentWord.word}}</text>
+      <view class="audio-btn" bindtap="playAudio">
+        <image class="audio-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjQgNkMyNCA2IDI0IDYgMjQgMzZDNiAzNiA2IDM2IDYgMzBDNiAyNCA2IDI0IDYgMjRDNiAyNCAxMiAyNCAxOCAxOEMyNCAxMiAyNCA2IDI0IDZaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0zMCAxNkMzMCAxNiAzNiAxNiAzNiAyNEMzNiAzMiAzMCAzMiAzMCAzMiIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzQgMTJDMzQgMTIgNDIgMTIgNDIgMjRDNDIgMzYgMzQgMzYgMzQgMzYiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" mode="aspectFit"/>
+      </view>
+    </view>
+
+    <!-- 音标 -->
+    <text class="phonetic">{{currentWord.phonetic}}</text>
+
+    <!-- 自然拼读分解 -->
+    <view class="phonics-section" wx:if="{{currentWord.phonics && currentWord.phonics.length > 0}}">
+      <view class="phonics-blocks">
+        <view class="phonics-block" wx:for="{{currentWord.phonics}}" wx:key="index">
+          <text class="phonics-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 中文释义 -->
+    <text class="meaning">{{currentWord.meaning}}</text>
+
+    <!-- 例句 -->
+    <view class="sentence-box" wx:if="{{currentWord.sentence}}">
+      <text class="sentence">{{currentWord.sentence}}</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions">
+    <button class="action-btn btn-secondary" bindtap="prevWord" disabled="{{currentIndex === 0}}">
+      上一个
+    </button>
+    <button class="action-btn btn-record {{isRecording ? 'recording' : ''}}" bindtouchstart="startRecord" bindtouchend="stopRecord">
+      {{isRecording ? '🔴 录音中...' : '🎤 按住录音'}}
+    </button>
+    <button class="action-btn btn-primary" bindtap="nextWord">
+      {{currentIndex === totalCount - 1 ? '完成' : '下一个'}}
+    </button>
+  </view>
+
+  <!-- 录音反馈区域 -->
+  <view class="record-feedback" wx:if="{{showRecordFeedback}}">
+    <view class="feedback-header">
+      <text class="feedback-title">🎤 录音完成</text>
+      <text class="feedback-duration">时长：{{recordDuration}} 秒</text>
+    </view>
+    <view class="feedback-actions">
+      <button class="btn btn-play" bindtap="playMyRecord">
+        <text class="btn-icon">🔊</text>
+        <text>播放我的录音</text>
+      </button>
+      <button class="btn btn-rerecord" bindtap="reRecord">
+        <text class="btn-icon">🔄</text>
+        <text>重新录制</text>
+      </button>
+    </view>
+    <view class="feedback-close" bindtap="closeRecordFeedback">
+      <text>关闭</text>
+    </view>
+  </view>
+
+</view>

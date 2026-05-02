@@ -1,0 +1,42 @@
+<view class="container">
+  <view class="header">
+    <text class="title">为以下单词配对</text>
+    <text class="subtitle">Match the words</text>
+  </view>
+
+  <view class="progress-bar">
+    <view class="progress-fill" style="width: {{(completedCount / totalCount) * 100}}%"></view>
+  </view>
+  <text class="progress-text">{{completedCount}} / {{totalCount}}</text>
+
+  <!-- 配对区域 -->
+  <view class="match-area">
+    <!-- 左侧英文 -->
+    <view class="column english-column">
+      <view
+        class="match-item {{item.status}} {{selectedEnglish === item.word ? 'selected' : ''}}"
+        wx:for="{{matchList}}"
+        wx:key="id"
+        bindtap="selectEnglish"
+        data-word="{{item.word}}"
+      >
+        <text class="item-text">{{item.word}}</text>
+      </view>
+    </view>
+
+    <!-- 右侧中文 -->
+    <view class="column chinese-column">
+      <view
+        class="match-item {{item.status}} {{selectedChineseId === item.id ? 'selected' : ''}}"
+        wx:for="{{shuffledMeanings}}"
+        wx:key="id"
+        bindtap="selectChinese"
+        data-id="{{item.id}}"
+        data-word="{{item.word}}"
+      >
+        <text class="item-text">{{item.meaning}}</text>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,103 @@
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索单词库..."
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+      bindconfirm="onSearchConfirm"
+      confirm-type="search"
+    />
+    <text class="search-icon" wx:if="{{!searchKeyword}}">🔍</text>
+    <text class="clear-icon" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</text>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results-section" wx:if="{{showSearchResults}}">
+    <view class="section-header">
+      <text class="section-title">搜索结果</text>
+      <text class="section-count">{{searchResults.length}} 个</text>
+    </view>
+
+    <view class="search-list">
+      <view
+        class="search-item"
+        wx:for="{{searchResults}}"
+        wx:key="word"
+      >
+        <view class="word-info" bindtap="editWord" data-word="{{item.word}}">
+          <text class="word-text">{{item.word}}</text>
+          <text class="word-meaning">{{item.meaning}}</text>
+        </view>
+        <view
+          class="must-toggle {{item.inTodayMust ? 'active' : ''}}"
+          bindtap="toggleTodayMustFromSearch"
+          data-word="{{item}}"
+          data-intodaymust="{{item.inTodayMust}}"
+        >
+          {{item.inTodayMust ? '✓' : '+'}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 无搜索结果 -->
+    <view class="no-result" wx:if="{{searchResults.length === 0}}">
+      <text>词库中没有 "{{searchKeyword}}"</text>
+      <text class="hint">已提示是否添加为新单词</text>
+    </view>
+  </view>
+
+  <!-- 今日必背单词 -->
+  <view class="today-section">
+    <view class="section-header">
+      <text class="section-title">今日必背单词</text>
+      <text class="section-count">{{todayMust.length}} 个</text>
+    </view>
+
+    <!-- 今日必背列表（可左滑删除） -->
+    <view class="today-list" wx:if="{{todayMust.length > 0}}">
+      <view class="swipe-item" wx:for="{{todayMust}}" wx:key="word">
+        <view class="swipe-content" style="transform: translateX({{item.offsetX || 0}}px);"
+              bindtouchstart="touchStart"
+              bindtouchmove="touchMove"
+              bindtouchend="touchEnd"
+              data-index="{{index}}">
+          <view class="word-info" bindtap="editWord" data-word="{{item.word}}">
+            <text class="word-text">{{item.word}}</text>
+            <text class="word-meaning">{{item.meaning}}</text>
+          </view>
+        </view>
+        <view class="delete-btn" bindtap="deleteTodayMust" data-index="{{index}}">
+          <text>移除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{todayMust.length === 0}}">
+      <text class="empty-icon">📚</text>
+      <text class="empty-text">暂无今日必背单词</text>
+      <text class="empty-hint">搜索上方添加单词，或点击下方按钮</text>
+    </view>
+  </view>
+
+  <!-- AI图片生成入口 -->
+  <view class="ai-image-section" bindtap="goToAIImages">
+    <view class="ai-image-left">
+      <text class="ai-image-icon">🎨</text>
+      <view class="ai-image-text">
+        <text class="ai-image-title">AI图片生成</text>
+        <text class="ai-image-subtitle">为单词自动生成配图</text>
+      </view>
+    </view>
+    <text class="ai-image-arrow">›</text>
+  </view>
+
+  <!-- 添加按钮 -->
+  <view class="add-btn-container">
+    <button class="btn btn-primary add-btn" bindtap="addCustomWord">
+      + 添加新单词
+    </button>
+  </view>
+</view>

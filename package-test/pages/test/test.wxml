@@ -1,0 +1,79 @@
+<view class="container">
+  <!-- 进度 -->
+  <view class="progress-section">
+    <text class="progress-text">{{currentIndex + 1}} / {{questions.length}}</text>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{(currentIndex + 1) / questions.length * 100}}%"></view>
+    </view>
+  </view>
+
+  <!-- 题目区域 -->
+  <view class="question-card" wx:if="{{currentQuestion}}">
+    <!-- 提示 -->
+    <view class="hint-section">
+      <text class="hint-text">{{currentQuestion.word.meaning}}</text>
+    </view>
+
+    <!-- 播放按钮 -->
+    <view class="audio-section" bindtap="playWordAudio">
+      <view class="audio-btn-circle">
+        <image class="audio-icon-svg" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjQgNkMyNCA2IDI0IDYgMjQgMzZDNiAzNiA2IDM2IDYgMzBDNiAyNCA2IDI0IDYgMjRDNiAyNCAxMiAyNCAxOCAxOEMyNCAxMiAyNCA2IDI0IDZaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0zMCAxNkMzMCAxNiAzNiAxNiAzNiAyNEMzNiAzMiAzMCAzMiAzMCAzMiIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzQgMTJDMzQgMTIgNDIgMTIgNDIgMjRDNDIgMzYgMzQgMzYgMzQgMzYiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" mode="aspectFit"/>
+      </view>
+      <text class="audio-text">点击听发音</text>
+    </view>
+
+    <!-- 填空区域 -->
+    <view class="fill-blank">
+      <view wx:for="{{currentQuestion.display}}" wx:key="index" class="char-wrapper">
+        <text wx:if="{{!item.isBlank}}" class="shown-char">{{item.char}}</text>
+        <view wx:else class="blank-char" bindtap="clearAnswer" data-index="{{item.answerIndex}}">
+          {{userAnswer[item.answerIndex] || ''}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 答案反馈 -->
+    <view class="result-section" wx:if="{{showResult}}">
+      <view class="result-icon {{isCorrect ? 'correct' : 'wrong'}}">
+        {{isCorrect ? '✓' : '✗'}}
+      </view>
+      <view class="result-text">
+        {{isCorrect ? '回答正确！' : '回答错误'}}
+      </view>
+      <view class="correct-answer" wx:if="{{!isCorrect}}">
+        正确答案：{{currentQuestion.answers.join('')}}
+      </view>
+    </view>
+
+    <!-- 字母选项 -->
+    <view class="letter-options" wx:if="{{!showResult}}">
+      <view
+        class="letter-option"
+        wx:for="{{currentQuestion.options}}"
+        wx:key="index"
+        bindtap="selectLetter"
+        data-letter="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+
+    <!-- 答对时显示下一题按钮 -->
+    <button
+      wx:if="{{showResult && isCorrect}}"
+      class="btn btn-primary next-btn"
+      bindtap="nextQuestion"
+    >
+      {{currentIndex === questions.length - 1 ? '完成' : '下一题'}}
+    </button>
+
+    <!-- 答错时显示重新填写按钮 -->
+    <button
+      wx:if="{{showResult && !isCorrect}}"
+      class="btn btn-warning next-btn"
+      bindtap="retryQuestion"
+    >
+      重新填写
+    </button>
+  </view>
+</view>

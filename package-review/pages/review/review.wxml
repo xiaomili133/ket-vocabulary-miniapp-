@@ -1,0 +1,43 @@
+<view class="container">
+  <!-- 复习统计 -->
+  <view class="review-header">
+    <text class="date-text">{{today}}</text>
+    <view class="review-count">
+      <text class="count-number">{{reviewWords.length}}</text>
+      <text class="count-label">个单词待复习</text>
+    </view>
+  </view>
+
+  <!-- 复习列表 -->
+  <view class="review-list" wx:if="{{reviewWords.length > 0}}">
+    <view class="list-title">今日复习列表</view>
+    <view class="word-item" wx:for="{{reviewWords}}" wx:key="word">
+      <view class="word-info">
+        <text class="word-text">{{item.word}}</text>
+        <text class="word-meaning">{{item.meaning}}</text>
+      </view>
+      <view class="word-phonetic">{{item.phonetic}}</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{reviewWords.length === 0}}">
+    <text class="empty-icon">🎉</text>
+    <text class="empty-text">今天没有需要复习的单词</text>
+    <text class="empty-subtext">坚持学习，明天继续加油！</text>
+  </view>
+
+  <!-- 开始复习按钮 -->
+  <view class="bottom-action">
+    <button
+      class="btn {{reviewWords.length > 0 ? 'btn-primary' : 'btn-disabled'}}"
+      bindtap="startReview"
+      disabled="{{reviewWords.length === 0}}"
+    >
+      开始复习
+    </button>
+    <button class="btn btn-secondary" bindtap="goBack">
+      返回首页
+    </button>
+  </view>
+</view>

@@ -1,0 +1,54 @@
+<view class="container">
+  <view class="header">
+    <text class="title">单词图片管理</text>
+    <text class="subtitle">查看图片配置状态</text>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <text class="section-title">图片配置统计</text>
+
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-number">{{stats.total}}</text>
+        <text class="stat-label">单词总数</text>
+      </view>
+      <view class="stat-item highlight">
+        <text class="stat-number">{{stats.hasImage}}</text>
+        <text class="stat-label">已配置图片</text>
+      </view>
+      <view class="stat-item warning">
+        <text class="stat-number">{{stats.missing}}</text>
+        <text class="stat-label">缺少图片</text>
+      </view>
+    </view>
+
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{stats.total > 0 ? (stats.hasImage / stats.total * 100) : 0}}%"></view>
+    </view>
+    <text class="progress-text">{{stats.total > 0 ? Math.round(stats.hasImage / stats.total * 100) : 0}}% 完成</text>
+  </view>
+
+  <!-- 缺失单词列表 -->
+  <view class="missing-section" wx:if="{{missingWords.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">缺少图片的单词</text>
+      <text class="copy-btn" bindtap="copyMissingWords">复制列表</text>
+    </view>
+    <view class="missing-list">
+      <text class="missing-word" wx:for="{{missingWords}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 完成提示 -->
+  <view class="success-card" wx:if="{{missingWords.length === 0 && stats.total > 0}}">
+    <text class="success-icon">✓</text>
+    <text class="success-text">所有单词都已配置图片！</text>
+  </view>
+
+  <!-- 帮助提示 -->
+  <view class="help-section" bindtap="showHelp">
+    <text class="help-icon">?</text>
+    <text class="help-text">如何批量生成图片？</text>
+  </view>
+</view>

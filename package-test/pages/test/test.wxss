@@ -1,0 +1,224 @@
+/* 测试页面样式 - 多邻国风格 */
+
+.progress-section {
+  margin-bottom: 40rpx;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 32rpx;
+  color: #777;
+  margin-bottom: 20rpx;
+  font-weight: 600;
+}
+
+.progress-bar {
+  height: 16rpx;
+  background: #E5E5E5;
+  border-radius: 8rpx;
+  overflow: hidden;
+  border: 2rpx solid #D5D5D5;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #58CC02;
+  border-radius: 8rpx;
+  transition: width 0.3s;
+}
+
+.question-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 50rpx 40rpx;
+  box-shadow: 0 4rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+}
+
+.hint-section {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.hint-text {
+  font-size: 40rpx;
+  color: #3C3C3C;
+  font-weight: 600;
+}
+
+/* 音频播放区域 - 多邻国蓝色 */
+.audio-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 40rpx;
+  padding: 24rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 6rpx 0 #E5E5E5;
+  border: 2rpx solid #1CB0F6;
+  transition: all 0.1s;
+}
+
+.audio-section:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 #E5E5E5;
+}
+
+.audio-btn-circle {
+  width: 80rpx;
+  height: 80rpx;
+  background: #1CB0F6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 0 #1899D6;
+}
+
+.audio-icon-svg {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.audio-text {
+  font-size: 30rpx;
+  color: #1CB0F6;
+  font-weight: 600;
+}
+
+.fill-blank {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 60rpx;
+  min-height: 140rpx;
+  gap: 10rpx;
+}
+
+.shown-char {
+  font-size: 80rpx;
+  font-weight: bold;
+  color: #3C3C3C;
+}
+
+.blank-char {
+  width: 110rpx;
+  height: 130rpx;
+  border-bottom: 8rpx solid #58CC02;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80rpx;
+  font-weight: bold;
+  color: #58CC02;
+  background: #f9f9f9;
+  border-radius: 12rpx;
+  box-shadow: 0 4rpx 0 #E5E5E5;
+}
+
+/* 结果区域 - 多邻国风格 */
+.result-section {
+  text-align: center;
+  margin-bottom: 50rpx;
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-icon {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72rpx;
+  margin: 0 auto 24rpx;
+  color: #fff;
+  box-shadow: 0 6rpx 0 rgba(0, 0, 0, 0.1);
+}
+
+.result-icon.correct {
+  background: #58CC02;
+}
+
+.result-icon.wrong {
+  background: #FF4B4B;
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10rpx); }
+  75% { transform: translateX(10rpx); }
+}
+
+.result-text {
+  font-size: 40rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.result-text.correct-text {
+  color: #58CC02;
+}
+
+.result-text.wrong-text {
+  color: #FF4B4B;
+}
+
+.correct-answer {
+  font-size: 32rpx;
+  color: #777;
+  font-weight: 600;
+}
+
+/* 字母选项 - 多邻国风格 */
+.letter-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24rpx;
+  margin-bottom: 50rpx;
+}
+
+.letter-option {
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 20rpx;
+  background: #fff;
+  box-shadow: 0 6rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  font-weight: bold;
+  color: #3C3C3C;
+  transition: all 0.1s;
+}
+
+.letter-option:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 #E5E5E5;
+  background: #E8F4FD;
+  border-color: #1CB0F6;
+  color: #1CB0F6;
+}
+
+.next-btn {
+  width: 100%;
+}

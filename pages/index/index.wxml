@@ -1,0 +1,74 @@
+<view class="container">
+  <!-- 顶部统计栏 -->
+  <view class="top-stats">
+    <view class="top-stat-item">
+      <image class="top-stat-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkMxMiAyIDE0IDIgMTQgNkMxNCAxMCAxMiAxMiAxMiAxMkMxMiAxMiAxMCAxMCAxMCA2QzEwIDIgMTIgMiAxMiAyWiIgZmlsbD0iI0ZGNzMwMCIvPjxwYXRoIGQ9Ik0xMiAxMkMxMiAxMiA4IDEzIDggMTZDOCAxOSAxMSAyMiAxMiAyMkMxMyAyMiAxNiAxOSAxNiAxNkMxNiAxMyAxMiAxMiAxMiAxMloiIGZpbGw9IiNGRjk2MDAiLz48L3N2Zz4=" mode="aspectFit"/>
+      <text class="top-stat-value">{{stats.learnedWords}}</text>
+    </view>
+    <view class="top-stat-item">
+      <image class="top-stat-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ4IDIgMiA2LjQ4IDIgMTJDMiAxNy41MiA2LjQ4IDIyIDEyIDIyQzE3LjUyIDIyIDIyIDE3LjUyIDIyIDEyQzIyIDYuNDggMTcuNTIgMiAxMiAyWiIgZmlsbD0iI0ZGRDcwMCIvPjxwYXRoIGQ9Ik0xMiA2VjEyTDE2IDE2IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" mode="aspectFit"/>
+      <text class="top-stat-value">{{stats.totalWords}}</text>
+    </view>
+    <view class="top-stat-item">
+      <image class="top-stat-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgNEMxNi40MTggNCAyMCA3LjU4MiAyMCAxMkMyMCAxNi40MTggMTYuNDE4IDIwIDEyIDIwQzcuNTgyIDIwIDQgMTYuNDE4IDQgMTJDNCA3LjU4MiA3LjU4MiA0IDEyIDRaIiBmaWxsPSIjMUNCMEY2IiBmaWxsLW9wYWNpdHk9IjAuMiIvPjxwYXRoIGQ9Ik0xMiAxMkwxMiA4IiBzdHJva2U9IiMxQ0IwRjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEyIDEyTDE1IDE1IiBzdHJva2U9IiMxQ0IwRjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" mode="aspectFit"/>
+      <text class="top-stat-value">{{stats.reviewCount}}</text>
+    </view>
+  </view>
+
+  <!-- 标题区域 -->
+  <view class="header-section">
+    <text class="main-title">Ready to learn?</text>
+    <text class="sub-title">Let's crush your daily goal!</text>
+  </view>
+
+  <!-- 主要功能入口 - 纵向卡片 -->
+  <view class="main-actions">
+    <!-- 背单词 -->
+    <view class="action-card action-card-learn {{stats.newWordsCount === 0 ? 'disabled' : ''}}" bindtap="goToLearn">
+      <view class="action-card-content">
+        <view class="action-text">
+          <text class="action-title-cn">背单词</text>
+          <text class="action-title-en">LEARN</text>
+        </view>
+        <view class="action-icon-wrapper">
+          <image class="action-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMjQiIGhlaWdodD0iMjgiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTEyIDEwSDI4IiBzdHJva2U9IiM1OENDMDIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEyIDE0SDI0IiBzdHJva2U9IiM1OENDMDIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEyIDE4SDIwIiBzdHJva2U9IiM1OENDMDIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" mode="aspectFit"/>
+        </view>
+      </view>
+    </view>
+
+    <!-- 复习 -->
+    <view class="action-card action-card-review {{stats.reviewCount === 0 ? 'disabled' : ''}}" bindtap="goToReview">
+      <view class="action-card-content">
+        <view class="action-text">
+          <text class="action-title-cn">复习</text>
+          <text class="action-title-en">REVIEW</text>
+        </view>
+        <view class="action-icon-wrapper">
+          <image class="action-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMThMMTYgMTRMMTIgMTAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjggMjJMMzIgMjZMMjggMzAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTYgMTRMMjQgMTRDMjggMTQgMzAgMTYgMzAgMjBMMzAgMjZMMjggMjZMMjggMjBDMjggMTggMjYgMTYgMjQgMTZMMTYgMTZaIiBmaWxsPSIjZmZmIi8+PC9zdmc+" mode="aspectFit"/>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 单词本 -->
+  <view class="word-list-card" bindtap="goToManage">
+    <view class="word-list-left">
+      <view class="word-list-icon-wrapper">
+        <image class="word-list-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB4PSI0IiB5PSIzIiB3aWR0aD0iMTYiIGhlaWdodD0iMTgiIHJ4PSIyIiBmaWxsPSIjQTdBOEE3Ii8+PHBhdGggZD0iTTcgN0gxNyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03IDExSDE3IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTcgMTVIMTQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=" mode="aspectFit"/>
+      </view>
+      <view class="word-list-text">
+        <text class="word-list-title">单词本</text>
+        <text class="word-list-subtitle">Word List</text>
+      </view>
+    </view>
+    <text class="word-list-arrow">›</text>
+  </view>
+
+  <!-- 鼓励卡片 -->
+  <view class="encourage-card-new">
+    <view class="encourage-owl-wrapper">
+      <image class="encourage-owl" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyNCIgY3k9IjI4IiByPSIxNiIgZmlsbD0iI0ZGNjk2OSIvPjxwYXRoIGQ9Ik0xNiAxNkwxMiA4TDIwIDEyWiIgZmlsbD0iI0ZGNjk2OSIvPjxwYXRoIGQ9Ik0zMiAxNkwxMiA4TDI4IDEyWiIgZmlsbD0iI0ZGNjk2OSIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iMjYiIHI9IjMiIGZpbGw9IiMzMzMiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjI2IiByPSIzIiBmaWxsPSIjMzMzIi8+PGVsbGlwc2UgY3g9IjI0IiBjeT0iMzIiIHJ4PSIzIiByeT0iMiIgZmlsbD0iI0ZGNjk2OSIvPjxwYXRoIGQ9Ik0yMiAzNkwyNCAzOEIyNiAzNiIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" mode="aspectFit"/>
+    </view>
+    <text class="encourage-text-new">坚持每天打卡，KET轻松过！</text>
+  </view>
+</view>

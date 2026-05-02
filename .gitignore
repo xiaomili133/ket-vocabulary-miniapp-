@@ -1,0 +1,25 @@
+# 生成文件
+data/generated/
+scripts/.download-progress.json
+image-generation.log
+loop-download.log
+image-download.log
+
+# 图片资源（大文件）
+images/words/*.jpg
+
+# 敏感信息
+.env
+
+# 依赖
+node_modules/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db

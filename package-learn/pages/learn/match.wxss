@@ -1,0 +1,142 @@
+/* 配对练习样式 - 多邻国风格 */
+
+.header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #3C3C3C;
+  margin-bottom: 12rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 进度条 - 多邻国风格 */
+.progress-bar {
+  height: 16rpx;
+  background: #E5E5E5;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  border: 2rpx solid #D5D5D5;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #58CC02;
+  border-radius: 8rpx;
+  transition: width 0.3s;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 28rpx;
+  color: #777;
+  margin-bottom: 50rpx;
+  font-weight: 600;
+}
+
+/* 配对区域 */
+.match-area {
+  display: flex;
+  justify-content: space-between;
+  gap: 40rpx;
+  padding: 0 10rpx;
+}
+
+.column {
+  flex: 1;
+}
+
+.match-item {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 36rpx 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 6rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90rpx;
+  transition: all 0.1s;
+  position: relative;
+}
+
+.match-item:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 #E5E5E5;
+}
+
+.match-item.selected {
+  background: #E8F4FD;
+  border-color: #1CB0F6;
+  box-shadow: 0 6rpx 0 #1899D6;
+}
+
+.match-item.correct {
+  background: #F0FFF0;
+  border-color: #58CC02;
+  box-shadow: 0 4rpx 0 #58A700;
+  opacity: 0.7;
+}
+
+.match-item.correct .item-text {
+  color: #58A700;
+}
+
+.match-item.wrong {
+  animation: shake 0.5s;
+  background: #FFF0F0;
+  border-color: #FF4B4B;
+  box-shadow: 0 6rpx 0 #E04343;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10rpx); }
+  75% { transform: translateX(10rpx); }
+}
+
+.item-text {
+  font-size: 32rpx;
+  color: #3C3C3C;
+  font-weight: 600;
+  text-align: center;
+}
+
+.english-column .item-text {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+/* 完成动画 */
+.finish-btn {
+  margin-top: 60rpx;
+  animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 反馈提示 */
+.feedback {
+  display: none;
+}

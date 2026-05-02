@@ -1,0 +1,9 @@
+{
+  "name": "getImageMapping",
+  "version": "1.0.0",
+  "description": "获取单词图片云存储映射",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.0"
+  }
+}

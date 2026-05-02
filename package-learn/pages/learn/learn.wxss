@@ -1,0 +1,311 @@
+/* 学习页面样式 - 简洁版 */
+
+.container {
+  padding: 30rpx;
+  background: #f7f9fc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-section {
+  margin-bottom: 40rpx;
+}
+
+.progress-bar {
+  height: 16rpx;
+  background: #E5E5E5;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #58CC02;
+  border-radius: 8rpx;
+  transition: width 0.3s;
+}
+
+.progress-text {
+  text-align: center;
+  font-size: 28rpx;
+  color: #999;
+  font-weight: 500;
+}
+
+/* 单词卡片 */
+.word-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 50rpx 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.06);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-container {
+  width: 100%;
+  height: 360rpx;
+  background: #f5f7fa;
+  border-radius: 20rpx;
+  margin-bottom: 50rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.word-image {
+  width: 100%;
+  height: 100%;
+}
+
+.image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.placeholder-icon {
+  font-size: 80rpx;
+  opacity: 0.4;
+}
+
+.placeholder-text {
+  font-size: 24rpx;
+  color: #bbb;
+}
+
+/* 单词头部 - 单词+喇叭 */
+.word-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.word-display {
+  font-size: 72rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.audio-btn {
+  width: 64rpx;
+  height: 64rpx;
+  background: #1CB0F6;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 0 #1899D6;
+  transition: all 0.1s;
+}
+
+.audio-btn:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 #1899D6;
+}
+
+.audio-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+/* 音标 */
+.phonetic {
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 20rpx;
+}
+
+/* 自然拼读 */
+.phonics-section {
+  margin-bottom: 30rpx;
+}
+
+.phonics-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.phonics-block {
+  background: #E3F2FD;
+  border-radius: 12rpx;
+  padding: 16rpx 28rpx;
+  border-bottom: 4rpx solid #1CB0F6;
+}
+
+.phonics-text {
+  font-size: 36rpx;
+  color: #1CB0F6;
+  font-weight: 600;
+}
+
+/* 中文释义 */
+.meaning {
+  font-size: 48rpx;
+  color: #58CC02;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+/* 例句 */
+.sentence-box {
+  background: #E8F8E8;
+  border-radius: 16rpx;
+  padding: 30rpx 40rpx;
+  width: 100%;
+  margin-top: auto;
+}
+
+.sentence {
+  font-size: 30rpx;
+  color: #4a9c4a;
+  line-height: 1.6;
+  text-align: center;
+  font-style: italic;
+}
+
+/* 底部按钮 */
+.bottom-actions {
+  display: flex;
+  gap: 20rpx;
+  padding-top: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 32rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  border: none;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #666;
+  box-shadow: 0 6rpx 0 #e0e0e0;
+}
+
+.btn-secondary:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 #e0e0e0;
+}
+
+.btn-record {
+  flex: 1.5;
+  background: #FF9600;
+  color: #fff;
+  box-shadow: 0 8rpx 0 #E68600;
+}
+
+.btn-record:active {
+  transform: translateY(6rpx);
+  box-shadow: 0 2rpx 0 #E68600;
+}
+
+.recording {
+  background: #FF4B4B !important;
+  box-shadow: 0 8rpx 0 #E04343 !important;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.btn-primary {
+  background: #58CC02;
+  color: #fff;
+  box-shadow: 0 8rpx 0 #4CAF50;
+}
+
+.btn-primary:active {
+  transform: translateY(6rpx);
+  box-shadow: 0 2rpx 0 #4CAF50;
+}
+
+/* 录音反馈区域 */
+.record-feedback {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-top: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08);
+}
+
+.feedback-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.feedback-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.feedback-duration {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.feedback-actions .btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 28rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  border: none;
+}
+
+.btn-play {
+  background: #1CB0F6;
+  color: #fff;
+  box-shadow: 0 6rpx 0 #1899D6;
+}
+
+.btn-rerecord {
+  background: #f5f5f5;
+  color: #666;
+  box-shadow: 0 6rpx 0 #e0e0e0;
+}
+
+.feedback-close {
+  text-align: center;
+  padding: 20rpx;
+}
+
+.feedback-close text {
+  font-size: 28rpx;
+  color: #999;
+}

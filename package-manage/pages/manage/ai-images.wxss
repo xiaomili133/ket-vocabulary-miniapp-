@@ -1,0 +1,188 @@
+/* 单词图片管理页面样式 */
+
+.container {
+  padding: 30rpx;
+  background: #f7f9fc;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 统计卡片 */
+.stats-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.06);
+}
+
+.section-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 24rpx;
+}
+
+.stats-grid {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 30rpx;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 20rpx;
+}
+
+.stat-number {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.stat-item.highlight .stat-number {
+  color: #58CC02;
+}
+
+.stat-item.warning .stat-number {
+  color: #FF4B4B;
+}
+
+.stat-label {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+}
+
+.progress-bar {
+  height: 16rpx;
+  background: #E5E5E5;
+  border-radius: 8rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #58CC02;
+  border-radius: 8rpx;
+  transition: width 0.3s;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 缺失单词列表 */
+.missing-section {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.06);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.copy-btn {
+  font-size: 26rpx;
+  color: #1CB0F6;
+  padding: 8rpx 16rpx;
+  background: #E3F2FD;
+  border-radius: 8rpx;
+}
+
+.missing-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.missing-word {
+  padding: 8rpx 16rpx;
+  background: #FFEBEE;
+  color: #F44336;
+  font-size: 24rpx;
+  border-radius: 8rpx;
+}
+
+/* 完成提示 */
+.success-card {
+  background: #E8F5E9;
+  border-radius: 20rpx;
+  padding: 60rpx;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.success-icon {
+  display: block;
+  font-size: 80rpx;
+  color: #58CC02;
+  margin-bottom: 20rpx;
+}
+
+.success-text {
+  display: block;
+  font-size: 32rpx;
+  color: #2E7D32;
+  font-weight: bold;
+}
+
+/* 帮助提示 */
+.help-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  background: #E3F2FD;
+  border-radius: 16rpx;
+  border: 2rpx dashed #1CB0F6;
+}
+
+.help-icon {
+  width: 40rpx;
+  height: 40rpx;
+  background: #1CB0F6;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  margin-right: 16rpx;
+}
+
+.help-text {
+  font-size: 28rpx;
+  color: #1CB0F6;
+}

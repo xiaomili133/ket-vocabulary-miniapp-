@@ -1,0 +1,48 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "subPackages": [
+    {
+      "root": "package-learn/",
+      "pages": [
+        "pages/learn/learn",
+        "pages/learn/match"
+      ]
+    },
+    {
+      "root": "package-test/",
+      "pages": [
+        "pages/test/test"
+      ]
+    },
+    {
+      "root": "package-review/",
+      "pages": [
+        "pages/review/review"
+      ]
+    },
+    {
+      "root": "package-manage/",
+      "pages": [
+        "pages/manage/manage",
+        "pages/manage/ai-images"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["package-learn"]
+    }
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#4A90E2",
+    "navigationBarTitleText": "KET单词学习",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5"
+  },
+  "sitemapLocation": "sitemap.json"
+}
