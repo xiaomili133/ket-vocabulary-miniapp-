@@ -97,7 +97,8 @@ ket-vocabulary-miniapp/
     ├── validate.js            # 数据验证 - 检查词库完整性
     ├── build.js               # 构建脚本 - 生成统计报告
     ├── security-check.js      # 安全检查 - 扫描敏感信息
-    └── generate-images.js     # 图片下载 - 从 Unsplash 下载配图
+    ├── generate-images.js     # 图片下载 - 从 Unsplash 下载配图
+    └── fix-phonics.js         # 自然拼读修正 - 批量修复phonics拆分
 ```
 
 ### 关键文件详解
@@ -133,9 +134,13 @@ ket-vocabulary-miniapp/
 - [x] 单词搜索 - 实时搜索
 - [x] 今日必背 - 标记功能
 - [x] 自定义单词 - 添加新词
+- [x] **自动朗读** - 切换单词后自动播放发音
+- [x] **静音提示优化** - 5分钟内只显示一次
+- [x] **自然拼读** - 160+单词音节拆分修正
 - [x] 数据验证脚本
 - [x] 安全检查脚本
 - [x] 构建脚本
+- [x] 批量修复脚本 (fix-phonics.js)
 
 ### 开发工具链
 
@@ -160,9 +165,21 @@ ket-vocabulary-miniapp/
 
 ### 已知问题
 
-1. **Unsplash API 限制** - 每小时 50 次请求，图片下载需要分批进行
-2. **小程序 JSON 限制** - 无法直接 `require()` JSON 文件，需转为 JS
-3. **图片缓存** - 修改图片后可能需要清除开发者工具缓存
+1. **真机音频自动播放限制** - 需用户点击「开始学习」按钮后才能自动播放
+2. **Unsplash API 限制** - 每小时 50 次请求，图片下载需要分批进行
+3. **小程序 JSON 限制** - 无法直接 `require()` JSON 文件，需转为 JS
+4. **图片缓存** - 修改图片后可能需要清除开发者工具缓存
+
+### 自然拼读规则
+
+音节的拆分遵循以下规则：
+1. **单音节词不拆分** - arm, bed, bag 等保持整体
+2. **元音组合不拆开** - ai, ay, ea, ee, ie, oa, oo, ou, ow, oy, au, aw, oi, ui, ue 等
+3. **辅音组合不拆开** - sh, ch, th, wh, ph, ng, nk, ck, qu 等
+4. **辅音连缀不拆开** - bl, br, cl, cr, dr, fl, fr, gl, gr, pl, pr, sl, sm, sn, sp, st, str, sw, tr, sc, sk 等
+5. **双写辅音从中间切开** - butter → but-ter, little → lit-tle
+6. **辅音+le结尾，辅音归后** - table → ta-ble, apple → ap-ple
+7. **复合词按词根切** - policeman → po-lice-man, afternoon → af-ter-noon
 
 ### 技术债务
 
@@ -205,6 +222,16 @@ npm run build
 - 修改代码后仍显示旧数据 → 开发者工具「清缓存」→「清除所有缓存」
 - 真机测试前务必清理缓存
 
+#### ⚠️ 音频播放（真机）
+- 真机需要用户交互后才能自动播放音频
+- 使用「开始学习」按钮作为首次交互触发点
+- 自动朗读使用 200ms 延迟防错乱
+
+#### ⚠️ 自然拼读数据
+- 词库 phonics 字段需遵循 8 条拆分规则
+- 使用 `scripts/fix-phonics.js` 批量修正
+- 新增单词时需检查音节拆分是否正确
+
 #### ⚠️ 敏感信息
 - API Key 必须放在 `.env` 文件，不要硬编码
 - 提交前运行 `npm run security-check` 检查
@@ -243,6 +270,8 @@ npm test                  # 运行测试
 1. **数据不更新** - 检查 `storage.js` 是否返回了缓存数据
 2. **图片不显示** - 检查路径是否以 `/` 开头
 3. **搜索异常** - 区分 `onSearchInput`（实时）和 `onSearchConfirm`（回车）
+4. **音频不自动播放** - 真机必须先点击「开始学习」按钮
+5. **静音提示频繁弹出** - 检查 `utils/audio.js` 的 5 分钟冷却逻辑
 
 ### 联系与参考
 
@@ -252,5 +281,5 @@ npm test                  # 运行测试
 
 ---
 
-*最后更新: 2026-04-17*
+*最后更新: 2026-05-02*
 *维护者: 开发团队*
