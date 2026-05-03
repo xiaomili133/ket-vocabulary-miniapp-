@@ -82,6 +82,18 @@
     </view>
   </view>
 
+  <!-- 测试：词典API -->
+  <view class="ai-image-section" bindtap="testDictionary" style="background: #e8f5e9;">
+    <view class="ai-image-left">
+      <text class="ai-image-icon">📖</text>
+      <view class="ai-image-text">
+        <text class="ai-image-title">测试词典API</text>
+        <text class="ai-image-subtitle">输入单词后点击测试查询</text>
+      </view>
+    </view>
+    <text class="ai-image-arrow">›</text>
+  </view>
+
   <!-- AI图片生成入口 -->
   <view class="ai-image-section" bindtap="goToAIImages">
     <view class="ai-image-left">

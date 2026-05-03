@@ -1,4 +1,5 @@
 const storage = require('../../utils/storage.js')
+const dictionary = require('../../utils/dictionary.js')
 
 Page({
   data: {
@@ -451,6 +452,30 @@ Page({
   goToAIImages() {
     wx.navigateTo({
       url: '/package-manage/pages/manage/ai-images'
+    })
+  },
+
+  // ========== 测试：词典API ==========
+  testDictionary() {
+    const testWord = this.data.searchKeyword || 'apple'
+    console.log(`[Test] 开始查询: ${testWord}`)
+
+    dictionary.getDefinition(testWord).then(res => {
+      console.log('[Test] 查询结果:', res)
+
+      if (res.success) {
+        wx.showModal({
+          title: '查询成功',
+          content: `单词: ${res.data.word}\n音标: ${res.data.phonetic}\n释义: ${res.data.meaning}`,
+          showCancel: false
+        })
+      } else {
+        wx.showModal({
+          title: '查询失败',
+          content: `错误: ${res.error.code}\n${res.error.message}`,
+          showCancel: false
+        })
+      }
     })
   }
 })
