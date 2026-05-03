@@ -94,7 +94,7 @@ Page({
     })
   },
 
-  // 添加新单词（先询问释义，再询问是否加入今日必背）
+  // 添加新单词（自动查询释义）
   addNewWordWithCheck(englishWord) {
     // 检查是否已存在
     const existingWord = storage.getVocabulary().find(w => w.word.toLowerCase() === englishWord)
@@ -110,37 +110,93 @@ Page({
     const defaultWords = require('../../data/words.js')
     const wordInfo = defaultWords.find(w => w.word.toLowerCase() === englishWord)
 
-    let newWord
     if (wordInfo) {
       // 词库中有完整信息，直接添加
-      newWord = { ...wordInfo }
-      this.saveNewWordAndAskTodayMust(newWord)
-    } else {
-      // 词库中没有，先询问释义
-      newWord = {
-        word: englishWord,
-        phonetic: '',
-        phonics: this.splitIntoSyllables(englishWord),
-        meaning: '',
-        image: '',
-        sentence: ''
-      }
-
-      wx.showModal({
-        title: '添加释义',
-        content: '',
-        editable: true,
-        placeholderText: '请输入中文释义（可选）',
-        success: (res) => {
-          if (res.confirm && res.content) {
-            newWord.meaning = res.content
-          } else {
-            newWord.meaning = '（请手动补充释义）'
-          }
-          this.saveNewWordAndAskTodayMust(newWord)
-        }
-      })
+      this.saveNewWordAndAskTodayMust({ ...wordInfo })
+      return
     }
+
+    // 词库中没有，自动查询释义
+    this.autoDefineAndAdd(englishWord)
+  },
+
+  // 自动查询释义并添加
+  autoDefineAndAdd(englishWord) {
+    // 显示加载提示
+    wx.showLoading({ title: '查询中...', mask: true })
+
+    dictionary.getDefinition(englishWord).then(res => {
+      wx.hideLoading()
+
+      if (res.success) {
+        // 查询成功，自动填充
+        const newWord = {
+          word: englishWord,
+          phonetic: res.data.phonetic,
+          phonics: this.splitIntoSyllables(englishWord),
+          meaning: res.data.meaning,
+          image: '',
+          sentence: res.data.sentence
+        }
+
+        // 显示确认弹窗
+        wx.showModal({
+          title: `添加 "${englishWord}"`,
+          content: `音标: ${newWord.phonetic || '无'}\n释义: ${newWord.meaning.length > 50 ? newWord.meaning.substring(0, 50) + '...' : newWord.meaning}`,
+          confirmText: '确认添加',
+          cancelText: '修改',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              // 直接添加
+              this.saveNewWordAndAskTodayMust(newWord)
+            } else {
+              // 用户想修改，进入手动编辑流程
+              this.manualAddWord(englishWord)
+            }
+          }
+        })
+      } else {
+        // 查询失败，提示用户并允许手动输入
+        wx.showModal({
+          title: '查询失败',
+          content: `${res.error.message}\n是否手动添加？`,
+          confirmText: '手动添加',
+          cancelText: '取消',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              this.manualAddWord(englishWord)
+            }
+          }
+        })
+      }
+    })
+  },
+
+  // 手动添加单词（当自动查询失败时）
+  manualAddWord(englishWord) {
+    const newWord = {
+      word: englishWord,
+      phonetic: '',
+      phonics: this.splitIntoSyllables(englishWord),
+      meaning: '',
+      image: '',
+      sentence: ''
+    }
+
+    wx.showModal({
+      title: '添加释义',
+      content: '',
+      editable: true,
+      placeholderText: '请输入中文释义（可选）',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          newWord.meaning = res.content
+        } else {
+          newWord.meaning = '（请手动补充释义）'
+        }
+        this.saveNewWordAndAskTodayMust(newWord)
+      }
+    })
   },
 
   // 保存单词并询问是否加入今日必背
