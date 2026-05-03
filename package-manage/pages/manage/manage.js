@@ -22,6 +22,10 @@ Page({
 
   onLoad() {
     this.loadTodayMust()
+    // 初始化防抖定时器
+    this.debounceTimer = null
+    // 初始化请求 ID（用于竞态控制）
+    this._requestId = 0
   },
 
   onShow() {
@@ -142,26 +146,12 @@ Page({
         sentence: ''
       },
       autoDefine: {
-        status: 'loading'
+        status: 'idle'
       }
     })
 
-    dictionary.getDefinition(englishWord).then(res => {
-      if (res.success) {
-        // 查询成功，填充表单
-        this.setData({
-          'form.phonetic': res.data.phonetic,
-          'form.meaning': res.data.meaning,
-          'form.sentence': res.data.sentence,
-          autoDefine: { status: 'success' }
-        })
-      } else {
-        // 查询失败
-        this.setData({
-          autoDefine: { status: 'error' }
-        })
-      }
-    })
+    // 统一走 handleAutoDefine，保证所有查询都经过同一出口
+    this.handleAutoDefine(englishWord)
   },
 
   // 保存单词并询问是否加入今日必背
@@ -260,10 +250,24 @@ Page({
       'form.word': word
     })
 
-    // 如果输入有效单词，触发自动查询
-    if (word && /^[a-zA-Z]+$/.test(word)) {
-      this.handleAutoDefine(word.toLowerCase())
+    // 清除之前的定时器
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer)
+      this.debounceTimer = null
     }
+
+    // 如果单词无效，不触发查询
+    if (!word || !/^[a-zA-Z]+$/.test(word)) {
+      return
+    }
+
+    const wordToQuery = word.toLowerCase()
+
+    // 设置新的定时器，300ms 后触发查询
+    this.debounceTimer = setTimeout(() => {
+      this.handleAutoDefine(wordToQuery)
+      this.debounceTimer = null
+    }, 300)
   },
 
   // 音标输入
@@ -283,12 +287,21 @@ Page({
 
   // 自动查询释义
   handleAutoDefine(word) {
+    // 请求 ID 递增，用于竞态控制
+    this._requestId += 1
+    const currentId = this._requestId
+
     // 设置 loading 状态
     this.setData({
       autoDefine: { status: 'loading' }
     })
 
     dictionary.getDefinition(word).then(res => {
+      // 只有最新的请求才能更新 UI
+      if (currentId !== this._requestId) {
+        return
+      }
+
       if (res.success) {
         // 查询成功，填充表单
         this.setData({
