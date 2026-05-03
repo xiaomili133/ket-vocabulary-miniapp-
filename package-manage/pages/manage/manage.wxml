@@ -13,6 +13,74 @@
     <text class="clear-icon" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</text>
   </view>
 
+  <!-- 添加单词表单 -->
+  <view wx:if="{{showAddForm}}" style="margin: 20rpx; padding: 20rpx; background: #fff; border-radius: 12rpx;">
+    <view style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20rpx;">
+      <text style="font-size: 32rpx; font-weight: bold;">添加新单词</text>
+      <text bindtap="closeAddForm" style="color: #999; padding: 10rpx;">✕</text>
+    </view>
+
+    <!-- 单词输入 -->
+    <view style="margin-bottom: 20rpx;">
+      <text style="color: #666; font-size: 28rpx;">单词</text>
+      <input
+        style="border: 1rpx solid #ddd; padding: 16rpx; margin-top: 10rpx; border-radius: 8rpx;"
+        placeholder="请输入英文单词"
+        value="{{form.word}}"
+        bindinput="onWordInput"
+      />
+    </view>
+
+    <!-- 加载状态 -->
+    <view wx:if="{{autoDefine.status === 'loading'}}" style="text-align: center; padding: 20rpx; color: #999;">
+      <text>查询中...</text>
+    </view>
+
+    <!-- 查询结果 -->
+    <view wx:if="{{autoDefine.status === 'success' || autoDefine.status === 'error'}}">
+      <!-- 音标 -->
+      <view style="margin-bottom: 20rpx;">
+        <text style="color: #666; font-size: 28rpx;">音标</text>
+        <input
+          style="border: 1rpx solid #ddd; padding: 16rpx; margin-top: 10rpx; border-radius: 8rpx;"
+          placeholder="自动填充"
+          value="{{form.phonetic}}"
+          bindinput="onPhoneticInput"
+        />
+      </view>
+
+      <!-- 释义 -->
+      <view style="margin-bottom: 20rpx;">
+        <text style="color: #666; font-size: 28rpx;">释义</text>
+        <input
+          style="border: 1rpx solid #ddd; padding: 16rpx; margin-top: 10rpx; border-radius: 8rpx;"
+          placeholder="自动填充"
+          value="{{form.meaning}}"
+          bindinput="onMeaningInput"
+        />
+      </view>
+
+      <!-- 例句 -->
+      <view style="margin-bottom: 20rpx;">
+        <text style="color: #666; font-size: 28rpx;">例句</text>
+        <input
+          style="border: 1rpx solid #ddd; padding: 16rpx; margin-top: 10rpx; border-radius: 8rpx;"
+          placeholder="自动填充"
+          value="{{form.sentence}}"
+          bindinput="onSentenceInput"
+        />
+      </view>
+    </view>
+
+    <!-- 确认按钮 -->
+    <button
+      style="background: #4A90E2; color: #fff; margin-top: 20rpx;"
+      bindtap="confirmAddWord"
+    >
+      确认添加
+    </button>
+  </view>
+
   <!-- 搜索结果 -->
   <view class="search-results-section" wx:if="{{showSearchResults}}">
     <view class="section-header">

@@ -7,7 +7,17 @@ Page({
     searchKeyword: '',      // 搜索关键词
     searchResults: [],      // 搜索结果（从词库搜索）
     showSearchResults: false, // 是否显示搜索结果
-    offsetX: {}             // 滑动删除的位置
+    offsetX: {},            // 滑动删除的位置
+    showAddForm: false,     // 是否显示添加表单
+    form: {
+      word: '',
+      phonetic: '',
+      meaning: '',
+      sentence: ''
+    },
+    autoDefine: {
+      status: 'idle'
+    }
   },
 
   onLoad() {
@@ -120,81 +130,36 @@ Page({
     this.autoDefineAndAdd(englishWord)
   },
 
-  // 自动查询释义并添加
+  // 自动查询释义并展示（供搜索未找到时使用）
   autoDefineAndAdd(englishWord) {
-    // 显示加载提示
-    wx.showLoading({ title: '查询中...', mask: true })
-
-    dictionary.getDefinition(englishWord).then(res => {
-      wx.hideLoading()
-
-      if (res.success) {
-        // 查询成功，自动填充
-        const newWord = {
-          word: englishWord,
-          phonetic: res.data.phonetic,
-          phonics: this.splitIntoSyllables(englishWord),
-          meaning: res.data.meaning,
-          image: '',
-          sentence: res.data.sentence
-        }
-
-        // 显示确认弹窗
-        wx.showModal({
-          title: `添加 "${englishWord}"`,
-          content: `音标: ${newWord.phonetic || '无'}\n释义: ${newWord.meaning.length > 50 ? newWord.meaning.substring(0, 50) + '...' : newWord.meaning}`,
-          confirmText: '确认添加',
-          cancelText: '修改',
-          success: (modalRes) => {
-            if (modalRes.confirm) {
-              // 直接添加
-              this.saveNewWordAndAskTodayMust(newWord)
-            } else {
-              // 用户想修改，进入手动编辑流程
-              this.manualAddWord(englishWord)
-            }
-          }
-        })
-      } else {
-        // 查询失败，提示用户并允许手动输入
-        wx.showModal({
-          title: '查询失败',
-          content: `${res.error.message}\n是否手动添加？`,
-          confirmText: '手动添加',
-          cancelText: '取消',
-          success: (modalRes) => {
-            if (modalRes.confirm) {
-              this.manualAddWord(englishWord)
-            }
-          }
-        })
+    // 显示添加表单
+    this.setData({
+      showAddForm: true,
+      form: {
+        word: englishWord,
+        phonetic: '',
+        meaning: '',
+        sentence: ''
+      },
+      autoDefine: {
+        status: 'loading'
       }
     })
-  },
 
-  // 手动添加单词（当自动查询失败时）
-  manualAddWord(englishWord) {
-    const newWord = {
-      word: englishWord,
-      phonetic: '',
-      phonics: this.splitIntoSyllables(englishWord),
-      meaning: '',
-      image: '',
-      sentence: ''
-    }
-
-    wx.showModal({
-      title: '添加释义',
-      content: '',
-      editable: true,
-      placeholderText: '请输入中文释义（可选）',
-      success: (res) => {
-        if (res.confirm && res.content) {
-          newWord.meaning = res.content
-        } else {
-          newWord.meaning = '（请手动补充释义）'
-        }
-        this.saveNewWordAndAskTodayMust(newWord)
+    dictionary.getDefinition(englishWord).then(res => {
+      if (res.success) {
+        // 查询成功，填充表单
+        this.setData({
+          'form.phonetic': res.data.phonetic,
+          'form.meaning': res.data.meaning,
+          'form.sentence': res.data.sentence,
+          autoDefine: { status: 'success' }
+        })
+      } else {
+        // 查询失败
+        this.setData({
+          autoDefine: { status: 'error' }
+        })
       }
     })
   },
@@ -268,18 +233,109 @@ Page({
 
   // 添加自定义单词按钮
   addCustomWord() {
-    wx.showModal({
-      title: '添加单词',
-      content: '',
-      editable: true,
-      placeholderText: '请输入英文单词，如：hello',
-      success: (res) => {
-        if (res.confirm && res.content) {
-          const englishWord = res.content.trim().toLowerCase()
-          this.addNewWordWithCheck(englishWord)
-        }
+    // 显示添加表单
+    this.setData({
+      showAddForm: true,
+      form: {
+        word: '',
+        phonetic: '',
+        meaning: '',
+        sentence: ''
+      },
+      autoDefine: {
+        status: 'idle'
       }
     })
+  },
+
+  // 关闭添加表单
+  closeAddForm() {
+    this.setData({ showAddForm: false })
+  },
+
+  // 单词输入处理
+  onWordInput(e) {
+    const word = e.detail.value.trim()
+    this.setData({
+      'form.word': word
+    })
+
+    // 如果输入有效单词，触发自动查询
+    if (word && /^[a-zA-Z]+$/.test(word)) {
+      this.handleAutoDefine(word.toLowerCase())
+    }
+  },
+
+  // 音标输入
+  onPhoneticInput(e) {
+    this.setData({ 'form.phonetic': e.detail.value })
+  },
+
+  // 释义输入
+  onMeaningInput(e) {
+    this.setData({ 'form.meaning': e.detail.value })
+  },
+
+  // 例句输入
+  onSentenceInput(e) {
+    this.setData({ 'form.sentence': e.detail.value })
+  },
+
+  // 自动查询释义
+  handleAutoDefine(word) {
+    // 设置 loading 状态
+    this.setData({
+      autoDefine: { status: 'loading' }
+    })
+
+    dictionary.getDefinition(word).then(res => {
+      if (res.success) {
+        // 查询成功，填充表单
+        this.setData({
+          'form.phonetic': res.data.phonetic,
+          'form.meaning': res.data.meaning,
+          'form.sentence': res.data.sentence,
+          autoDefine: { status: 'success' }
+        })
+      } else {
+        // 查询失败
+        this.setData({
+          autoDefine: { status: 'error' }
+        })
+      }
+    })
+  },
+
+  // 确认添加单词
+  confirmAddWord() {
+    const { form } = this.data
+    const word = form.word.trim().toLowerCase()
+
+    if (!word) {
+      wx.showToast({ title: '请输入单词', icon: 'none' })
+      return
+    }
+
+    // 检查是否已存在
+    const existingWord = storage.getVocabulary().find(w => w.word.toLowerCase() === word)
+    if (existingWord) {
+      wx.showToast({ title: '该单词已存在', icon: 'none' })
+      return
+    }
+
+    // 构建新单词对象
+    const newWord = {
+      word: word,
+      phonetic: form.phonetic,
+      phonics: this.splitIntoSyllables(word),
+      meaning: form.meaning || '（请手动补充释义）',
+      image: '',
+      sentence: form.sentence
+    }
+
+    // 关闭表单并保存
+    this.setData({ showAddForm: false })
+    this.saveNewWordAndAskTodayMust(newWord)
   },
 
   // 简单音节拆分
@@ -518,20 +574,6 @@ Page({
 
     dictionary.getDefinition(testWord).then(res => {
       console.log('[Test] 查询结果:', res)
-
-      if (res.success) {
-        wx.showModal({
-          title: '查询成功',
-          content: `单词: ${res.data.word}\n音标: ${res.data.phonetic}\n释义: ${res.data.meaning}`,
-          showCancel: false
-        })
-      } else {
-        wx.showModal({
-          title: '查询失败',
-          content: `错误: ${res.error.code}\n${res.error.message}`,
-          showCancel: false
-        })
-      }
     })
   }
 })
