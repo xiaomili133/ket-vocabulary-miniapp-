@@ -79,8 +79,18 @@
         <text>正在查询释义...</text>
       </view>
 
+      <!-- 未找到状态 -->
+      <view wx:if="{{autoDefine.status === 'not_found'}}" style="text-align: center; padding: 30rpx; color: #999;">
+        <text>未找到该单词</text>
+      </view>
+
+      <!-- 查询失败状态 -->
+      <view wx:if="{{autoDefine.status === 'error'}}" style="text-align: center; padding: 30rpx; color: #999;">
+        <text>查询失败</text>
+      </view>
+
       <!-- 查询结果表单 -->
-      <view wx:if="{{autoDefine.status === 'success' || autoDefine.status === 'error'}}">
+      <view wx:if="{{autoDefine.status === 'success'}}">
         <!-- 音标 -->
         <view style="margin-bottom: 20rpx;">
           <text style="color: #666; font-size: 28rpx;">音标</text>

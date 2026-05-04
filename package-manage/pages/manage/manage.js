@@ -151,14 +151,10 @@ Page({
       cancelText: '取消',
       success: (res) => {
         if (res.confirm) {
-          // 构建新单词对象
+          // 直接使用 dictionary 返回的固定结构
           const newWord = {
-            word: wordData.word.toLowerCase(),
-            phonetic: wordData.phonetic,
-            phonics: this.splitIntoSyllables(wordData.word),
-            meaning: wordData.meaning,
-            image: '',
-            sentence: wordData.sentence
+            ...wordData,
+            word: wordData.word.toLowerCase()
           }
 
           // 添加到词库
@@ -346,8 +342,13 @@ Page({
           'form.sentence': res.data.sentence,
           autoDefine: { status: 'success' }
         })
+      } else if (res.error && res.error.code === 'NOT_FOUND') {
+        // 单词未找到
+        this.setData({
+          autoDefine: { status: 'not_found' }
+        })
       } else {
-        // 查询失败
+        // 网络或其他错误
         this.setData({
           autoDefine: { status: 'error' }
         })
