@@ -63,14 +63,14 @@ function getChineseMeaning(word) {
         'Content-Type': 'application/json'
       },
       success: (res) => {
+        console.log(`[Dictionary] 爱词霸返回: ${word}`, res.data)
         if (res.statusCode === 200 && res.data) {
-          // 爱词霸API返回格式: { message: [...] }
+          // 爱词霸API返回格式: { message: [{ key, paraphrase, value }] }
           const messages = res.data.message || []
-          if (messages.length > 0 && messages[0].means) {
-            const means = messages[0].means
-            // 提取中文释义，最多取3个
-            const chineseDefs = means.slice(0, 3).map(m => m.part + ' ' + m.means.join('；'))
-            resolve(chineseDefs.join(' '))
+          if (messages.length > 0 && messages[0].paraphrase) {
+            // 使用第一个匹配的释义
+            console.log(`[Dictionary] 中文释义: ${word} -> ${messages[0].paraphrase}`)
+            resolve(messages[0].paraphrase)
             return
           }
         }
@@ -115,6 +115,7 @@ function getDefinition(word) {
   // 1. 先查缓存
   const cached = getFromCache(cleanWord)
   if (cached) {
+    console.log(`[Dictionary] 缓存命中: ${cleanWord}`, cached)
     if (cached.status === 'not_found') {
       return Promise.resolve({
         success: false,
@@ -198,7 +199,9 @@ function getDefinition(word) {
       }
 
       // 合并两个API的结果
+      console.log(`[Dictionary] 合并结果: ${cleanWord}, 中文释义=${chineseMeaning}`)
       const result = parseResponse(cleanWord, freeDictResult.data, chineseMeaning)
+      console.log(`[Dictionary] 最终结果: ${cleanWord}`, result)
       if (result) {
         saveToCache(cleanWord, 'success', result)
         resolve({
@@ -306,11 +309,14 @@ function parseResponse(word, data, chineseMeaning = '') {
       return null
     }
 
+    // 用户添加的单词不自动生成自然拼读，保持为空（可在编辑页面手动添加）
+    const phonics = []
+
     // 返回固定结构
     return {
       word: word,
       phonetic: phonetic || '',
-      phonics: splitIntoSyllables(word),
+      phonics: phonics,
       meaning: meaning,
       sentence: sentence || '',
       image: ''
