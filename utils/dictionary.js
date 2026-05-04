@@ -33,15 +33,16 @@ function getFromCache(word) {
  * @param {string} word - 单词
  * @param {object} data - 要缓存的数据
  */
-function saveToCache(word, data) {
+function saveToCache(word, status, data) {
   try {
     const cache = wx.getStorageSync(CACHE_KEY) || {}
     cache[word.toLowerCase()] = {
+      status: status,
       data: data,
       cachedAt: Date.now()
     }
     wx.setStorageSync(CACHE_KEY, cache)
-    console.log(`[Dictionary] 已写入缓存: ${word}`)
+    console.log(`[Dictionary] 已写入缓存: ${word} (${status})`)
   } catch (err) {
     console.error('[Dictionary] 写入缓存失败:', err)
   }
@@ -79,9 +80,18 @@ function getDefinition(word) {
   // 1. 先查缓存
   const cached = getFromCache(cleanWord)
   if (cached) {
+    if (cached.status === 'not_found') {
+      return Promise.resolve({
+        success: false,
+        error: {
+          code: ErrorCode.NOT_FOUND,
+          message: `未找到单词 "${cleanWord}"`
+        }
+      })
+    }
     return Promise.resolve({
       success: true,
-      data: cached
+      data: cached.data
     })
   }
 
@@ -97,8 +107,7 @@ function getDefinition(word) {
         if (res.statusCode === 200 && res.data && res.data.length > 0) {
           const result = parseResponse(cleanWord, res.data[0])
           if (result) {
-            // 3. 写入缓存
-            saveToCache(cleanWord, result)
+            saveToCache(cleanWord, 'success', result)
             resolve({
               success: true,
               data: result
@@ -114,7 +123,8 @@ function getDefinition(word) {
             })
           }
         } else if (res.statusCode === 404) {
-          console.error(`[Dictionary] 单词未找到: ${cleanWord}`)
+          console.log(`[Dictionary] 单词未找到: ${cleanWord}`)
+          saveToCache(cleanWord, 'not_found', null)
           resolve({
             success: false,
             error: {

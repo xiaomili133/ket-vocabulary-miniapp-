@@ -6,10 +6,12 @@
       placeholder="搜索单词或添加新词..."
       value="{{searchKeyword}}"
       bindinput="onSearchInput"
+      bindconfirm="onSearchConfirm"
       confirm-type="search"
     />
     <text class="search-icon" wx:if="{{!searchKeyword}}">🔍</text>
     <text class="clear-icon" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</text>
+    <view class="search-btn" wx:if="{{searchKeyword}}" bindtap="onSearchConfirm">查询</view>
   </view>
 
   <!-- 搜索结果区域 -->

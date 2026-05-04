@@ -49,10 +49,7 @@ Page({
   onLoad() {
     initStorage()
     this.loadTodayMust()
-    // 初始化防抖定时器
-    this.debounceTimer = null
-    // 初始化请求 ID（用于竞态控制）
-    this._requestId = 0
+    // 无需初始化
   },
 
   onShow() {
@@ -80,18 +77,15 @@ Page({
     })
   },
 
-  // 搜索输入（统一入口：查词库 / 添加新词）
+  // 搜索输入（仅更新关键词，不触发查询）
   onSearchInput(e) {
-    const keyword = e.detail.value.trim().toLowerCase()
+    const keyword = e.detail.value.trim()
     this.setData({ searchKeyword: keyword })
+  },
 
-    // 清除之前的定时器
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer)
-      this.debounceTimer = null
-    }
-
-    // 空输入时重置状态
+  // 确认搜索（回车或点击查询按钮）
+  onSearchConfirm() {
+    const keyword = this.data.searchKeyword.trim().toLowerCase()
     if (!keyword) {
       this.setData({
         searchStatus: 'idle',
@@ -99,20 +93,7 @@ Page({
       })
       return
     }
-
-    // 至少输入3个字符才开始查询（避免w、wa这种无意义查询）
-    if (keyword.length < 3) {
-      this.setData({
-        searchStatus: 'typing',
-        searchResult: null
-      })
-      return
-    }
-
-    // 延迟搜索，避免频繁查询（800ms更合理）
-    this.debounceTimer = setTimeout(() => {
-      this.performUnifiedSearch(keyword)
-    }, 800)
+    this.performUnifiedSearch(keyword)
   },
 
   // 统一搜索：查词库或查询词典API
