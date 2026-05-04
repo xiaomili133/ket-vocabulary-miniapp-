@@ -1,12 +1,38 @@
 const storage = require('../../utils/storage.js')
 const dictionary = require('../../utils/dictionary.js')
 
+// 初始化本地存储
+function initStorage() {
+  const vocabulary = wx.getStorageSync('vocabulary')
+  if (!vocabulary || vocabulary.length === 0) {
+    // 首次使用，加载默认词库
+    try {
+      const defaultWords = require('../../data/words.js')
+      wx.setStorageSync('vocabulary', defaultWords)
+    } catch (err) {
+      console.error('加载默认词库失败:', err)
+      wx.setStorageSync('vocabulary', [])
+    }
+  }
+
+  const userProgress = wx.getStorageSync('userProgress')
+  if (!userProgress) {
+    wx.setStorageSync('userProgress', {})
+  }
+
+  const todayMust = wx.getStorageSync('todayMust')
+  if (!todayMust) {
+    wx.setStorageSync('todayMust', [])
+  }
+}
+
 Page({
   data: {
     todayMust: [],          // 今日必背单词列表
     searchKeyword: '',      // 搜索关键词
-    searchResults: [],      // 搜索结果（从词库搜索）
-    showSearchResults: false, // 是否显示搜索结果
+    // 搜索结果状态：'idle' | 'found' | 'notfound' | 'adding'
+    searchStatus: 'idle',
+    searchResult: null,     // 找到的单词详情（status='found'时使用）
     offsetX: {},            // 滑动删除的位置
     showAddForm: false,     // 是否显示添加表单
     form: {
@@ -21,6 +47,7 @@ Page({
   },
 
   onLoad() {
+    initStorage()
     this.loadTodayMust()
     // 初始化防抖定时器
     this.debounceTimer = null
@@ -32,170 +59,209 @@ Page({
     this.loadTodayMust()
   },
 
-  // 加载今日必背单词
+  // 加载今日必背单词（自动去重）
   loadTodayMust() {
-    const todayMust = storage.getTodayMust().map(item => ({...item, offsetX: 0}))
+    let todayMust = storage.getTodayMust()
+    // 去重：只保留第一次出现的单词
+    const seen = new Set()
+    todayMust = todayMust.filter(item => {
+      if (seen.has(item.word)) {
+        return false
+      }
+      seen.add(item.word)
+      return true
+    })
+    // 如果有重复，保存清理后的数据
+    if (todayMust.length !== storage.getTodayMust().length) {
+      storage.setTodayMust(todayMust)
+    }
     this.setData({
-      todayMust: todayMust
+      todayMust: todayMust.map(item => ({...item, offsetX: 0}))
     })
   },
 
-  // 搜索输入（仅更新关键词，不执行搜索）
+  // 搜索输入（统一入口：查词库 / 添加新词）
   onSearchInput(e) {
     const keyword = e.detail.value.trim().toLowerCase()
     this.setData({ searchKeyword: keyword })
 
+    // 清除之前的定时器
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer)
+      this.debounceTimer = null
+    }
+
+    // 空输入时重置状态
     if (!keyword) {
       this.setData({
-        searchResults: [],
-        showSearchResults: false
+        searchStatus: 'idle',
+        searchResult: null
       })
       return
     }
 
-    // 只执行搜索，不显示"未找到"提示
-    this.performSearch(keyword, false)
+    // 至少输入3个字符才开始查询（避免w、wa这种无意义查询）
+    if (keyword.length < 3) {
+      this.setData({
+        searchStatus: 'typing',
+        searchResult: null
+      })
+      return
+    }
+
+    // 延迟搜索，避免频繁查询（800ms更合理）
+    this.debounceTimer = setTimeout(() => {
+      this.performUnifiedSearch(keyword)
+    }, 800)
   },
 
-  // 确认搜索（点击搜索按钮或回车时调用）
-  onSearchConfirm(e) {
-    const keyword = e.detail.value.trim().toLowerCase()
-    if (!keyword) return
-
-    // 执行搜索并显示"未找到"提示
-    this.performSearch(keyword, true)
-  },
-
-  // 执行搜索
-  // showNotFound: 是否显示"未找到"提示（仅在用户确认搜索时显示）
-  performSearch(keyword, showNotFound = false) {
+  // 统一搜索：查词库或查询词典API
+  performUnifiedSearch(keyword) {
     const vocabulary = storage.getVocabulary()
 
-    // 搜索词库
-    const results = vocabulary.filter(word =>
-      word.word.toLowerCase().includes(keyword) ||
-      word.meaning.includes(keyword)
-    )
+    // 优先查找精确匹配
+    const exactMatch = vocabulary.find(w => w.word.toLowerCase() === keyword)
 
-    // 添加是否在今日必背中的标记
-    const todayMustWords = storage.getTodayMust().map(w => w.word)
-    const resultsWithStatus = results.map(word => ({
-      ...word,
-      inTodayMust: todayMustWords.includes(word.word)
-    }))
-
-    this.setData({
-      searchResults: resultsWithStatus,
-      showSearchResults: true
-    })
-
-    // 只有在用户确认搜索时才显示"未找到"提示
-    if (results.length === 0 && showNotFound) {
-      this.showAddNewWordConfirm(keyword)
+    if (exactMatch) {
+      // 找到单词，显示详情
+      const todayMustWords = storage.getTodayMust().map(w => w.word)
+      this.setData({
+        searchStatus: 'found',
+        searchResult: {
+          ...exactMatch,
+          inTodayMust: todayMustWords.includes(exactMatch.word)
+        }
+      })
+    } else if (keyword.length >= 3) {
+      // 未找到且输入足够长，查询词典API
+      this.queryDictionaryAndAsk(keyword)
+    } else {
+      // 未找到但输入太短，不查询API，保持typing状态
+      this.setData({
+        searchStatus: 'typing'
+      })
     }
   },
 
-  // 询问是否添加新单词
-  showAddNewWordConfirm(word) {
+  // 查询词典并询问是否添加
+  queryDictionaryAndAsk(word) {
+    this.setData({ searchStatus: 'loading' })
+
+    dictionary.getDefinition(word).then(res => {
+      if (res.success) {
+        // 查到释义，询问是否加入单词库
+        this.askAddToVocabulary(res.data)
+      } else {
+        // 未查到，显示添加表单（手动输入）
+        this.setData({
+          searchStatus: 'notfound',
+          searchResult: null
+        })
+      }
+    })
+  },
+
+  // 询问是否加入单词库
+  askAddToVocabulary(wordData) {
     wx.showModal({
-      title: '未找到单词',
-      content: `"${word}" 不在单词库中，是否添加为新单词？`,
+      title: '添加到单词库？',
+      content: `「${wordData.word}」\n${wordData.phonetic}\n${wordData.meaning.substring(0, 50)}...`,
+      confirmText: '添加',
+      cancelText: '取消',
       success: (res) => {
         if (res.confirm) {
-          this.addNewWordWithCheck(word)
+          // 构建新单词对象
+          const newWord = {
+            word: wordData.word.toLowerCase(),
+            phonetic: wordData.phonetic,
+            phonics: this.splitIntoSyllables(wordData.word),
+            meaning: wordData.meaning,
+            image: '',
+            sentence: wordData.sentence
+          }
+
+          // 添加到词库
+          const vocabulary = storage.getVocabulary()
+          vocabulary.unshift(newWord)
+          storage.saveVocabulary(vocabulary)
+
+          wx.showToast({
+            title: '已加入单词库',
+            icon: 'success'
+          })
+
+          // 再问是否加入今日必背
+          setTimeout(() => {
+            this.askAddToTodayMust(newWord)
+          }, 500)
         }
+
+        // 清空搜索
+        this.setData({
+          searchKeyword: '',
+          searchStatus: 'idle',
+          searchResult: null
+        })
       }
     })
   },
 
-  // 添加新单词（自动查询释义）
-  addNewWordWithCheck(englishWord) {
-    // 检查是否已存在
-    const existingWord = storage.getVocabulary().find(w => w.word.toLowerCase() === englishWord)
-    if (existingWord) {
-      wx.showToast({
-        title: '该单词已存在',
-        icon: 'none'
-      })
-      return
-    }
-
-    // 在完整词库中查找
-    const defaultWords = require('../../data/words.js')
-    const wordInfo = defaultWords.find(w => w.word.toLowerCase() === englishWord)
-
-    if (wordInfo) {
-      // 词库中有完整信息，直接添加
-      this.saveNewWordAndAskTodayMust({ ...wordInfo })
-      return
-    }
-
-    // 词库中没有，自动查询释义
-    this.autoDefineAndAdd(englishWord)
-  },
-
-  // 自动查询释义并展示（供搜索未找到时使用）
-  autoDefineAndAdd(englishWord) {
-    // 显示添加表单
-    this.setData({
-      showAddForm: true,
-      form: {
-        word: englishWord,
-        phonetic: '',
-        meaning: '',
-        sentence: ''
-      },
-      autoDefine: {
-        status: 'idle'
-      }
-    })
-
-    // 统一走 handleAutoDefine，保证所有查询都经过同一出口
-    this.handleAutoDefine(englishWord)
-  },
-
-  // 保存单词并询问是否加入今日必背
-  saveNewWordAndAskTodayMust(newWord) {
-    // 添加到词库（最前面）
-    const vocabulary = storage.getVocabulary()
-    vocabulary.unshift(newWord)
-    storage.saveVocabulary(vocabulary)
-
-    // 询问是否加入今日必背
+  // 询问是否加入今日必背
+  askAddToTodayMust(word) {
     wx.showModal({
-      title: '添加到今日必背？',
-      content: `是否将 "${newWord.word}" 加入今日必背单词？`,
+      title: '加入今日必背？',
+      content: `是否将「${word.word}」加入今日必背单词？`,
+      confirmText: '加入',
+      cancelText: '暂不',
       success: (res) => {
         if (res.confirm) {
           // 加入今日必背
           const todayMust = storage.getTodayMust()
-          todayMust.push(newWord)
-          storage.setTodayMust(todayMust)
-          wx.showToast({
-            title: '已添加到今日必背',
-            icon: 'success'
-          })
-        } else {
-          wx.showToast({
-            title: '已添加到词库',
-            icon: 'success'
-          })
+          const alreadyExists = todayMust.some(w => w.word === word.word)
+          if (!alreadyExists) {
+            todayMust.push(word)
+            storage.setTodayMust(todayMust)
+            wx.showToast({
+              title: '已加入今日必背',
+              icon: 'success'
+            })
+            this.loadTodayMust()
+          }
         }
-
-        this.loadTodayMust()
-        this.setData({
-          searchKeyword: '',
-          searchResults: [],
-          showSearchResults: false
-        })
       }
+    })
+  },
+
+  // 从搜索结果直接添加单词（手动模式，用于词典中找不到的单词）
+  addFromSearch() {
+    const word = this.data.searchKeyword
+    if (!word) return
+
+    // 检查是否已存在
+    const existing = storage.getVocabulary().find(w => w.word.toLowerCase() === word)
+    if (existing) {
+      wx.showToast({ title: '该单词已存在', icon: 'none' })
+      return
+    }
+
+    // 显示添加表单（手动输入）
+    this.setData({
+      searchStatus: 'adding',
+      showAddForm: true,
+      form: {
+        word: word,
+        phonetic: '',
+        meaning: '',
+        sentence: ''
+      },
+      autoDefine: { status: 'idle' }
     })
   },
 
   // 切换今日必背状态（从搜索结果）
   toggleTodayMustFromSearch(e) {
     const word = e.currentTarget.dataset.word
-    const inTodayMust = e.currentTarget.dataset.intodaymust
+    const inTodayMust = word.inTodayMust
     let todayMust = storage.getTodayMust()
 
     if (inTodayMust) {
@@ -203,44 +269,33 @@ Page({
       todayMust = todayMust.filter(w => w.word !== word.word)
       wx.showToast({ title: '已移除', icon: 'success' })
     } else {
-      // 添加到今日必背
-      todayMust.push(word)
-      wx.showToast({ title: '已添加', icon: 'success' })
+      // 添加到今日必背（先检查是否已存在）
+      const alreadyExists = todayMust.some(w => w.word === word.word)
+      if (!alreadyExists) {
+        todayMust.push(word)
+        wx.showToast({ title: '已添加', icon: 'success' })
+      } else {
+        wx.showToast({ title: '已在今日必背', icon: 'none' })
+      }
     }
 
     storage.setTodayMust(todayMust)
     this.loadTodayMust()
 
     // 更新搜索结果状态
-    const searchResults = this.data.searchResults.map(item => {
-      if (item.word === word.word) {
-        return { ...item, inTodayMust: !inTodayMust }
-      }
-      return item
-    })
-    this.setData({ searchResults })
-  },
-
-  // 添加自定义单词按钮
-  addCustomWord() {
-    // 显示添加表单
     this.setData({
-      showAddForm: true,
-      form: {
-        word: '',
-        phonetic: '',
-        meaning: '',
-        sentence: ''
-      },
-      autoDefine: {
-        status: 'idle'
-      }
+      'searchResult.inTodayMust': !inTodayMust
     })
   },
 
   // 关闭添加表单
   closeAddForm() {
-    this.setData({ showAddForm: false })
+    this.setData({
+      showAddForm: false,
+      searchStatus: 'idle',
+      searchResult: null,
+      searchKeyword: ''
+    })
   },
 
   // 单词输入处理
@@ -319,7 +374,7 @@ Page({
     })
   },
 
-  // 确认添加单词
+  // 确认添加单词（手动模式）
   confirmAddWord() {
     const { form } = this.data
     const word = form.word.trim().toLowerCase()
@@ -346,9 +401,27 @@ Page({
       sentence: form.sentence
     }
 
-    // 关闭表单并保存
-    this.setData({ showAddForm: false })
-    this.saveNewWordAndAskTodayMust(newWord)
+    // 关闭表单并保存到词库
+    this.setData({
+      showAddForm: false,
+      searchKeyword: '',
+      searchStatus: 'idle'
+    })
+
+    // 添加到词库
+    const vocabulary = storage.getVocabulary()
+    vocabulary.unshift(newWord)
+    storage.saveVocabulary(vocabulary)
+
+    wx.showToast({
+      title: '已加入单词库',
+      icon: 'success'
+    })
+
+    // 询问是否加入今日必背
+    setTimeout(() => {
+      this.askAddToTodayMust(newWord)
+    }, 500)
   },
 
   // 简单音节拆分
@@ -451,11 +524,6 @@ Page({
 
           this.loadTodayMust()
 
-          // 如果正在显示搜索结果，刷新搜索结果
-          if (this.data.showSearchResults) {
-            this.performSearch(this.data.searchKeyword)
-          }
-
           wx.showToast({
             title: '修改成功',
             icon: 'success'
@@ -483,11 +551,6 @@ Page({
           storage.setTodayMust(todayMust)
 
           this.loadTodayMust()
-
-          // 刷新搜索结果
-          if (this.data.showSearchResults) {
-            this.performSearch(this.data.searchKeyword)
-          }
 
           wx.showToast({
             title: '已删除',
@@ -568,8 +631,8 @@ Page({
   clearSearch() {
     this.setData({
       searchKeyword: '',
-      searchResults: [],
-      showSearchResults: false
+      searchStatus: 'idle',
+      searchResult: null
     })
   },
 

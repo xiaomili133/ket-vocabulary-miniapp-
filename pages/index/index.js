@@ -1,5 +1,25 @@
 const storage = require('./storage.js')
 
+// 初始化本地存储
+function initStorage() {
+  const vocabulary = wx.getStorageSync('vocabulary')
+  if (!vocabulary || vocabulary.length === 0) {
+    try {
+      const defaultWords = require('../../data/words.js')
+      wx.setStorageSync('vocabulary', defaultWords)
+    } catch (err) {
+      console.error('加载默认词库失败:', err)
+      wx.setStorageSync('vocabulary', [])
+    }
+  }
+  if (!wx.getStorageSync('userProgress')) {
+    wx.setStorageSync('userProgress', {})
+  }
+  if (!wx.getStorageSync('todayMust')) {
+    wx.setStorageSync('todayMust', [])
+  }
+}
+
 Page({
   data: {
     stats: {
@@ -18,6 +38,7 @@ Page({
   },
 
   onLoad() {
+    initStorage()
     this.loadStats()
   },
 
