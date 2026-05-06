@@ -15,14 +15,6 @@
         "value": "assets"
       },
       {
-        "type": "folder",
-        "value": "data"
-      },
-      {
-        "type": "folder",
-        "value": "utils"
-      },
-      {
         "type": "regexp",
         "value": "\\.log$"
       }
