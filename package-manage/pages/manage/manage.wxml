@@ -146,6 +146,7 @@
       <view class="swipe-item" wx:for="{{todayMust}}" wx:key="word">
         <view class="swipe-content" style="transform: translateX({{item.offsetX || 0}}px);"
               bindtouchstart="touchStart"
+              bindtouchmove="touchMove"
               bindtouchend="touchEnd"
               data-index="{{index}}">
           <view class="word-info" bindtap="editWord" data-word="{{item.word}}">
