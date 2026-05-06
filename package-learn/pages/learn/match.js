@@ -230,12 +230,54 @@ Page({
 
   // 处理错误配对
   handleWrongMatch() {
-    this.playErrorSound()
-    this.setData({
-      selectedEnglish: null,
-      selectedChineseId: null,
-      selectedChineseWord: null
+    const { selectedEnglish, selectedChineseId, matchList, shuffledMeanings } = this.data
+
+    // 标记错误状态（显示红色抖动）
+    const newMatchList = matchList.map(item => {
+      if (item.word === selectedEnglish) {
+        return { ...item, status: 'wrong' }
+      }
+      return item
     })
+
+    const newShuffledMeanings = shuffledMeanings.map(item => {
+      if (item.id === selectedChineseId) {
+        return { ...item, status: 'wrong' }
+      }
+      return item
+    })
+
+    this.setData({
+      matchList: newMatchList,
+      shuffledMeanings: newShuffledMeanings
+    })
+
+    // 播放错误音效和震动
+    this.playErrorSound()
+    wx.vibrateShort({ type: 'heavy' })
+
+    // 延迟后清除错误状态和选择
+    setTimeout(() => {
+      const clearedMatchList = newMatchList.map(item => {
+        if (item.word === selectedEnglish) {
+          return { ...item, status: '' }
+        }
+        return item
+      })
+      const clearedShuffledMeanings = newShuffledMeanings.map(item => {
+        if (item.id === selectedChineseId) {
+          return { ...item, status: '' }
+        }
+        return item
+      })
+      this.setData({
+        matchList: clearedMatchList,
+        shuffledMeanings: clearedShuffledMeanings,
+        selectedEnglish: null,
+        selectedChineseId: null,
+        selectedChineseWord: null
+      })
+    }, 500)
   },
 
   // 播放错误提示音
