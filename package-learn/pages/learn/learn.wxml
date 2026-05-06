@@ -38,7 +38,7 @@
     <!-- 音标 -->
     <text class="phonetic">{{currentWord.phonetic}}</text>
 
-    <!-- 自然拼读分解 -->
+    <!-- 自然拼读分解（已禁用）
     <view class="phonics-section" wx:if="{{currentWord.phonics && currentWord.phonics.length > 0}}">
       <view class="phonics-blocks">
         <view class="phonics-block" wx:for="{{currentWord.phonics}}" wx:key="index">
@@ -46,6 +46,7 @@
         </view>
       </view>
     </view>
+    -->
 
     <!-- 中文释义 -->
     <text class="meaning">{{currentWord.meaning}}</text>
