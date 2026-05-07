@@ -283,6 +283,56 @@ page {
   width: 100%;
 }
 
+/* 单词学习进度入口 */
+.progress-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #58CC02 0%, #45a502 100%);
+  border-radius: 20rpx;
+  padding: 30rpx 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 0 #3d8f02;
+  transition: all 0.1s;
+}
+
+.progress-section:active {
+  transform: translateY(6rpx);
+  box-shadow: 0 2rpx 0 #3d8f02;
+}
+
+.progress-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.progress-icon {
+  font-size: 48rpx;
+}
+
+.progress-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.progress-subtitle {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.8);
+}
+
+.progress-arrow {
+  font-size: 36rpx;
+  color: rgba(255,255,255,0.8);
+}
+
 /* AI图片生成入口 */
 .ai-image-section {
   display: flex;

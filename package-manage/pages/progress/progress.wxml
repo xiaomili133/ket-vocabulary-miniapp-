@@ -1,0 +1,60 @@
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索已学习的单词..."
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+    />
+    <text class="search-icon" wx:if="{{!searchKeyword}}">🔍</text>
+    <text class="clear-icon" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</text>
+  </view>
+
+  <!-- 统计栏 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.total}}</text>
+      <text class="stat-label">已学习</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.learning}}</text>
+      <text class="stat-label">背诵中</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.mastered}}</text>
+      <text class="stat-label">已掌握</text>
+    </view>
+  </view>
+
+  <!-- 单词列表 -->
+  <view class="word-list" wx:if="{{filteredWords.length > 0}}">
+    <view class="word-item" wx:for="{{filteredWords}}" wx:key="word">
+      <view class="word-info">
+        <text class="word-text">{{item.word}}</text>
+        <text class="word-meaning">{{item.meaning}}</text>
+      </view>
+      <view class="progress-section">
+        <view class="progress-blocks">
+          <block wx:if="{{item.reviewStage < 4}}">
+            <text class="progress-block {{item.reviewStage >= 1 ? 'filled' : ''}}">▮</text>
+            <text class="progress-block {{item.reviewStage >= 2 ? 'filled' : ''}}">▮</text>
+            <text class="progress-block {{item.reviewStage >= 3 ? 'filled' : ''}}">▮</text>
+            <text class="progress-block {{item.reviewStage >= 4 ? 'filled' : ''}}">▮</text>
+          </block>
+          <block wx:if="{{item.reviewStage >= 4}}">
+            <text class="mastered-icon">✓</text>
+          </block>
+        </view>
+        <text class="progress-text">{{item.stageText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredWords.length === 0}}">
+    <text class="empty-icon">📚</text>
+    <text class="empty-text">还没有已学习的单词</text>
+    <text class="empty-hint">去背单词页面开始学习吧</text>
+  </view>
+</view>

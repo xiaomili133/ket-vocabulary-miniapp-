@@ -26,7 +26,8 @@
       "root": "package-manage/",
       "pages": [
         "pages/manage/manage",
-        "pages/manage/ai-images"
+        "pages/manage/ai-images",
+        "pages/progress/progress"
       ]
     }
   ],

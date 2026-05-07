@@ -625,6 +625,13 @@ Page({
     })
   },
 
+  // 跳转到单词学习进度页面
+  goToProgress() {
+    wx.navigateTo({
+      url: '/package-manage/pages/progress/progress'
+    })
+  },
+
   // ========== 测试：词典API ==========
   testDictionary() {
     const testWord = this.data.searchKeyword || 'apple'

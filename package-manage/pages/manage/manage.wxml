@@ -167,6 +167,18 @@
     </view>
   </view>
 
+  <!-- 单词学习进度入口 -->
+  <view class="progress-section" bindtap="goToProgress">
+    <view class="progress-left">
+      <text class="progress-icon">📊</text>
+      <view class="progress-text">
+        <text class="progress-title">单词学习进度</text>
+        <text class="progress-subtitle">查看艾宾浩斯复习状态</text>
+      </view>
+    </view>
+    <text class="progress-arrow">›</text>
+  </view>
+
   <!-- AI图片生成入口 -->
   <view class="ai-image-section" bindtap="goToAIImages">
     <view class="ai-image-left">

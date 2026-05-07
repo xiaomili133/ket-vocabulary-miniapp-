@@ -1,0 +1,189 @@
+/* 单词学习进度页面样式 */
+
+page {
+  background: #f7f7f7;
+}
+
+.container {
+  padding: 30rpx;
+}
+
+/* 搜索栏 */
+.search-bar {
+  position: relative;
+  margin-bottom: 30rpx;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  height: 88rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 0 80rpx 0 30rpx;
+  font-size: 30rpx;
+  box-sizing: border-box;
+  box-shadow: 0 4rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+}
+
+.search-icon {
+  position: absolute;
+  right: 30rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 36rpx;
+}
+
+.clear-icon {
+  position: absolute;
+  right: 30rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 32rpx;
+  color: #999;
+  background: #f0f0f0;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 统计栏 */
+.stats-bar {
+  display: flex;
+  justify-content: space-around;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #58CC02;
+  margin-bottom: 8rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #777;
+}
+
+/* 单词列表 */
+.word-list {
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+}
+
+.word-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.word-item:last-child {
+  border-bottom: none;
+}
+
+.word-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.word-text {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #3C3C3C;
+  margin-bottom: 8rpx;
+}
+
+.word-meaning {
+  font-size: 26rpx;
+  color: #777;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 400rpx;
+}
+
+.progress-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.progress-blocks {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.progress-block {
+  font-size: 32rpx;
+  color: #E5E5E5;
+  margin-left: 4rpx;
+}
+
+.progress-block.filled {
+  color: #58CC02;
+}
+
+.mastered-icon {
+  font-size: 40rpx;
+  color: #58CC02;
+  font-weight: bold;
+}
+
+.progress-text {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 100rpx 40rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 0 #E5E5E5;
+  border: 2rpx solid #E5E5E5;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  color: #3C3C3C;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.empty-hint {
+  display: block;
+  font-size: 26rpx;
+  color: #777;
+}
