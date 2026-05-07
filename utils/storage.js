@@ -64,17 +64,55 @@ module.exports = {
   // 获取今日必背单词
   // autoFill: 如果为true且今日必背为空，则随机从词库选10个
   getTodayMust(autoFill = false) {
+    const today = new Date().toISOString().split('T')[0]
     const todayMust = wx.getStorageSync(STORAGE_KEYS.TODAY_MUST) || []
-    if (autoFill && todayMust.length === 0) {
-      const vocabulary = this.getVocabulary()
-      if (vocabulary.length > 0) {
-        // 随机选10个或全部
-        const shuffled = [...vocabulary].sort(() => Math.random() - 0.5)
-        const selected = shuffled.slice(0, Math.min(10, shuffled.length))
-        this.setTodayMust(selected)
-        return selected
+    const todayMustDate = wx.getStorageSync('todayMustDate') || ''
+
+    // 检查是否是今天的列表，如果不是则清空
+    if (todayMustDate !== today) {
+      // 日期变化，需要重新生成
+      if (autoFill) {
+        const vocabulary = this.getVocabulary()
+        if (vocabulary.length > 0) {
+          // 随机选10个新单词（优先选择未学习过的）
+          const userProgress = this.getUserProgress()
+          let candidates = vocabulary.filter(word => {
+            const progress = userProgress[word.word]
+            return !progress || progress.status === 'unlearned'
+          })
+
+          // 如果没有足够的未学单词，从全部单词中随机选
+          if (candidates.length < 10) {
+            candidates = vocabulary
+          }
+
+          const shuffled = [...candidates].sort(() => Math.random() - 0.5)
+          const selected = shuffled.slice(0, Math.min(10, shuffled.length))
+          this.setTodayMust(selected)
+          wx.setStorageSync('todayMustDate', today)
+          return selected
+        }
+      } else {
+        // 不自动填充，返回空数组
+        return []
       }
     }
+
+    // 是今天的列表，直接返回
+    if (todayMust.length > 0 || !autoFill) {
+      return todayMust
+    }
+
+    // today's list is empty and autoFill is true
+    const vocabulary = this.getVocabulary()
+    if (vocabulary.length > 0) {
+      const shuffled = [...vocabulary].sort(() => Math.random() - 0.5)
+      const selected = shuffled.slice(0, Math.min(10, shuffled.length))
+      this.setTodayMust(selected)
+      wx.setStorageSync('todayMustDate', today)
+      return selected
+    }
+
     return todayMust
   },
 

@@ -64,17 +64,46 @@ module.exports = {
   // 获取今日必背单词
   // autoFill: 如果为true且今日必背为空，则随机从词库选10个
   getTodayMust(autoFill = false) {
+    const today = new Date().toISOString().split('T')[0]
     const todayMust = wx.getStorageSync(STORAGE_KEYS.TODAY_MUST) || []
-    if (autoFill && todayMust.length === 0) {
-      const vocabulary = this.getVocabulary()
-      if (vocabulary.length > 0) {
-        // 随机选10个或全部
-        const shuffled = [...vocabulary].sort(() => Math.random() - 0.5)
-        const selected = shuffled.slice(0, Math.min(10, shuffled.length))
-        this.setTodayMust(selected)
-        return selected
+    const todayMustDate = wx.getStorageSync('todayMustDate') || ''
+
+    if (todayMustDate !== today) {
+      if (autoFill) {
+        const vocabulary = this.getVocabulary()
+        if (vocabulary.length > 0) {
+          const userProgress = this.getUserProgress()
+          let candidates = vocabulary.filter(word => {
+            const progress = userProgress[word.word]
+            return !progress || progress.status === 'unlearned'
+          })
+          if (candidates.length < 10) {
+            candidates = vocabulary
+          }
+          const shuffled = [...candidates].sort(() => Math.random() - 0.5)
+          const selected = shuffled.slice(0, Math.min(10, shuffled.length))
+          this.setTodayMust(selected)
+          wx.setStorageSync('todayMustDate', today)
+          return selected
+        }
+      } else {
+        return []
       }
     }
+
+    if (todayMust.length > 0 || !autoFill) {
+      return todayMust
+    }
+
+    const vocabulary = this.getVocabulary()
+    if (vocabulary.length > 0) {
+      const shuffled = [...vocabulary].sort(() => Math.random() - 0.5)
+      const selected = shuffled.slice(0, Math.min(10, shuffled.length))
+      this.setTodayMust(selected)
+      wx.setStorageSync('todayMustDate', today)
+      return selected
+    }
+
     return todayMust
   },
 
