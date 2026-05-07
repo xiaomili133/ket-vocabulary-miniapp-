@@ -91,11 +91,16 @@ Page({
 
   // 标记单词为学习中
   markAsLearning(word) {
-    storage.saveWordProgress(word, {
-      status: 'learning',
-      firstLearnedAt: new Date().toISOString(),
-      nextReviewAt: new Date().toISOString().split('T')[0]
-    })
+    const progress = storage.getWordProgress(word)
+    // 只有未学习过的单词才初始化学习进度
+    if (progress.status === 'unlearned') {
+      storage.saveWordProgress(word, {
+        status: 'learning',
+        reviewCount: 0,
+        firstLearnedAt: new Date().toISOString(),
+        nextReviewAt: new Date().toISOString().split('T')[0]
+      })
+    }
   },
 
   // 播放发音
