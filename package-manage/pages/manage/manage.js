@@ -58,7 +58,7 @@ Page({
 
   // 加载今日必背单词（自动去重）
   loadTodayMust() {
-    let todayMust = storage.getTodayMust()
+    let todayMust = storage.getTodayMust(true)
     // 去重：只保留第一次出现的单词
     const seen = new Set()
     todayMust = todayMust.filter(item => {

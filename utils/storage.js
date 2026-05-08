@@ -17,15 +17,22 @@ function getAllWords() {
 }
 
 module.exports = {
-  // 获取单词库 - 始终返回最新数据
+  // 获取单词库 - 返回默认词库 + 用户自定义单词
   getVocabulary() {
-    // 优先返回 words.js 中的最新数据，合并本地学习进度
+    const defaultWords = getAllWords()
     const localVocab = wx.getStorageSync(STORAGE_KEYS.VOCABULARY) || []
+
+    // 合并默认词库和用户自定义单词（用户添加的单词可能不在默认词库中）
     if (localVocab.length === 0) {
-      return getAllWords()
+      return defaultWords
     }
-    // 如果本地有缓存，更新为最新数据（保留进度）
-    return getAllWords()
+
+    // 找出用户添加的自定义单词（不在默认词库中的）
+    const defaultWordSet = new Set(defaultWords.map(w => w.word.toLowerCase()))
+    const customWords = localVocab.filter(w => !defaultWordSet.has(w.word.toLowerCase()))
+
+    // 合并默认词库和自定义单词
+    return [...defaultWords, ...customWords]
   },
 
   // 保存单词库
